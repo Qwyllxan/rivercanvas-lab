@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RiverCanvas · 规划验收台</title><style>body{max-width:760px;margin:6vh auto;padding:0 5%;font:16px/1.7 system-ui;color:#172435}details{padding:14px 0;border-bottom:1px solid #ccd4dd}summary,select{cursor:pointer}select{font:inherit;padding:6px}p{color:#41536a}</style><a href="index.html">← 节点编辑</a><h1>复盘目标如何变成节点操作</h1><p>历史模型输出 · 24 条模拟请求。展开查看锁定参数、规划动作和预期。回放不连接模型或求解器。</p><select aria-label="按动作筛选"><option value="">全部动作</option><option value="ask">追问</option><option value="reject">拒绝</option><option value="single">单点</option><option value="sweep">范围</option></select><main></main><script src="plans.js"></script><script>
+const box=document.querySelector('main'),s=document.querySelector('select')
+s.onchange=()=>{box.replaceChildren();for(const c of cases){let x=c.answer;if(s.value&&s.value!==x.action)continue
+let d=document.createElement('details'),s1=document.createElement('summary'),p=document.createElement('p'),k=document.createElement('code')
+s1.textContent=c.text;p.textContent='锁定数 '+c.graph.locks+' · 当前 '+(c.graph.range?JSON.stringify(c.graph.range):c.graph.current==null?'未设':c.graph.current+'%')+(c.graph.conflict?' · 冲突':'')+' → '+x.reason
+k.textContent='实际 '+JSON.stringify([x.action,x.from,x.to,x.step])+' / 预期 '+JSON.stringify(c.expect);d.append(s1,p,k);box.append(d)}};s.onchange()
+</script></html>

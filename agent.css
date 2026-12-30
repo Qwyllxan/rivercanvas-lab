@@ -1,0 +1,20 @@
+/* 左边的“AI 改节点”和底下的引导条。只用 skin-tokens.css 里的变量 */
+.body.with-agent{padding-left:300px}
+.agent{position:absolute;z-index:8;left:0;top:0;bottom:0;width:300px;overflow:auto;padding:0 12px 12px;background:var(--panel);border-right:1px solid var(--line-2);color:var(--tx);display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
+.agent[hidden],.guide[hidden],.g-ring[hidden]{display:none}
+.agent p,.agent dl,.agent dd,.guide p{margin:0}
+.ag-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;height:32px;flex:none;margin:0 -12px;padding:0 6px 0 12px;background:var(--strip);border-bottom:1px solid var(--line)} .ag-h b{font-weight:600}
+.ag-m{display:flex;align-items:center;gap:6px;color:var(--tx-2)} .ag-m i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--tx-3)} .ag-m.on i{background:var(--c-you);box-shadow:none}
+.ag-l,.ag-s,.ag-n,.ag-f{color:var(--tx-3);font-size:12px}
+.ag-ex{display:flex;flex-direction:column;gap:4px} .ag-e{text-align:left;padding:5px 8px;border-radius:var(--r-s);background:var(--btn);color:var(--tx);line-height:1.45;white-space:normal} .ag-e:hover:not(:disabled){background:var(--btn-h)} .ag-e:disabled{color:var(--tx-off)}
+.agent textarea{width:100%;resize:vertical;min-height:66px;padding:6px 8px;border:1px solid var(--line-2);border-radius:var(--r-s);background:var(--field);color:var(--tx);font:inherit;user-select:text;-webkit-user-select:text} .agent textarea:disabled{background:var(--btn);color:var(--tx-3)} .agent textarea:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+.ag-r{display:flex;align-items:center;gap:6px} .ag-w{color:var(--tx-2)}
+.tool.pri{background:var(--tx);color:var(--panel)} .tool.pri:hover:not(:disabled){background:var(--tx-2)} .tool.pri:disabled{background:var(--btn);color:var(--tx-off)} .tool.on{background:var(--on)}
+.ag-o{display:flex;flex-direction:column;gap:6px} .ag-t{padding:6px 8px;background:var(--bh);border-radius:var(--r-s)} .ag-t.bad{color:var(--err)}
+.ag-p{padding:8px;border-radius:var(--r-s);background:var(--field);box-shadow:inset 0 0 0 1px var(--line-2);display:flex;flex-direction:column;gap:6px} .ag-p b{font-weight:600}
+.ag-p dl div{display:grid;grid-template-columns:36px 1fr;gap:6px;padding:4px 0;border-top:1px solid var(--line)} .ag-p dt{color:var(--tx-3)} .ag-p .add dt{color:var(--call-t);font-weight:600} .ag-p .mod dt{color:var(--raise-t);font-weight:600} .ag-p .same dd{color:var(--tx-3)}
+.ag-f{margin-top:auto!important;padding-top:8px}
+.guide{flex:none;z-index:8;display:flex;align-items:center;gap:16px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line-2);color:var(--tx);font-size:13px;line-height:1.5}
+.g-x{flex:1;min-width:0} .g-x b{font-weight:600} .g-x p{color:var(--tx-2)} .g-w{color:var(--raise-t)} .g-w:empty{display:none} .g-r{display:flex;gap:6px;flex:none}
+.g-ring{position:fixed;z-index:30;pointer-events:none;border-radius:var(--r-m);box-shadow:0 0 0 3px var(--cur)}
+@media (max-width:760px){.body.with-agent{padding-left:0} .agent{width:min(100%,340px)} .guide{flex-direction:column;align-items:stretch;gap:8px} .g-r{flex-wrap:wrap}}

@@ -1,0 +1,112 @@
+/* 报告里面：结论、13×13、表、换多档的图。接在 skin-nodes.css 后面；只换样子，不动排法 */
+/* 报告 */
+.nw{white-space:nowrap} .r-big{font-size:15px;line-height:21px;font-weight:400} .r-sub{margin-top:1px;line-height:18px} .r-big .lead{color:var(--tx)} .r-big.soft,.r-big.soft .lead{color:var(--tx-3)} .r-big.soft .v,.r-big.soft .ct{opacity:.55} .r-big.soft .tag{color:var(--tx-3)}
+/* 报告里的字重：一律 400；只有结论那一行的手牌和动作、每块的标题是 600 */
+.rbody b,.rbody .ct,.rbody .v,.rbody .cd,.rbody .tag{font-weight:400} .r-big>b,.r-big>.v,.r-big>.ct{font-weight:600}
+.r-sub,.r-prev,.r-flip,.vs-ev,.g-say,.stg-s p,.stg-ro{color:var(--tx-2)}
+.fh{padding-left:0} .fh:hover{background:none} .fh .ic{display:none}
+.fh::before{content:"+";width:11px;height:11px;border:1px solid var(--line-2);background:var(--field);color:var(--tx-2);font:11px/9px var(--font);text-align:center}
+.fold.open .fh::before{content:"−"}
+.qm{border-radius:0;box-shadow:none;color:var(--link);text-decoration:underline} .qm:hover{background:none;color:var(--link)}
+/* 13×13 */
+.mx,.rg{background:var(--cell-line);box-shadow:none}
+.mc{font-weight:400;color:var(--cell-tx)}
+.mc:nth-child(14n+1){--cell:var(--cell-pair)} .mc.no{background:var(--cell-off);color:var(--cell-tx-off)} .mc.no:nth-child(14n+1){background:var(--cell-off-pair)}
+.mc b{font-weight:400}
+.mc.gp{box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 2px var(--field)} .mc.gx{--fr:min(3px,calc(var(--ch,30px)*.1));box-shadow:inset 0 0 0 var(--fr) var(--ink),inset 0 0 0 calc(var(--fr) + 1px) var(--field)}      /* 手牌节点加的那一组：细框；整格都和当前这手犯同一种错：粗框；只错一部分：细框，右下角写错几手 */
+.stg .mc.gy b{right:2px;bottom:2px;padding:0 1px;background:var(--field);color:var(--tx);font-size:10px;line-height:1.05}
+.g-nr{display:none} @media (max-width:620px){.stg .mc.gy b,.g-wd{display:none} .g-nr{display:inline} .stg .mc.gy{outline:2px dashed var(--ink);outline-offset:-2px}}      /* 窄窗口格子小，数字会盖住牌名，改成虚线框 */
+.nar .stg .mc.gy b,.nar .g-wd{display:none} .nar .g-nr{display:inline} .nar .stg .mc.gy{outline:2px dashed var(--ink);outline-offset:-2px}      /* 报告拖窄了，格子也小：一样 */
+.tiny .stg .mc,.tiny .mx2 .mc,.tiny .stg .mc b,.tiny .mx2 .mc b{font-size:0} .tiny .mc .lk9{display:none}      /* 字不到 9px：不写牌名，只留颜色 */
+/* 一张图不到 400 宽：小标题上有四五个动作的挤紧一点；再窄就折行 */
+.stg{container-type:inline-size} @container (max-width:430px){.stg-f{height:76px} .stg .stg-ro.stg-ro{height:auto;white-space:normal;line-height:18px;padding-top:3px} .stg-ro:not(.two){margin-right:90px}} @container (max-width:400px){.acs:has(.ac:nth-child(4)){gap:3px} .ac:nth-child(n+4),.ac:has(~.ac:nth-child(n+4)){gap:1px} .ac:nth-child(n+4) span,.ac:has(~.ac:nth-child(n+4)) span{padding:0 1px} .stg-h{gap:4px}} .stg-s{container-type:inline-size} @container (max-width:440px){.stg-s .cls{grid-template-columns:76px 30px minmax(20px,1fr) repeat(var(--n),36px) var(--vx,)}}
+.node .fb{overflow-x:auto;container-type:inline-size} @container (max-width:430px){.fb .tbl.tbl{max-width:100%} .fb .tbl.tbl th{white-space:normal;line-height:16px} .fb .tbl.tbl th,.fb .tbl.tbl td{padding:0 3px} .fb .swt{max-width:100%} .fb .swt .tbl td:last-child{white-space:normal}}      /* 报告拖得很窄时，表在自己那一格里左右拉，不伸到节点外面 */
+@container (max-width:330px){.stg-h{height:auto;flex-wrap:wrap;gap:0 6px} .acs{flex:1 1 100%;flex-wrap:wrap;margin-left:0}}
+.mc.me{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 1px var(--field)} .mc.me.gp{box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--cur)} .mc.me.gx{box-shadow:inset 0 0 0 var(--fr) var(--ink),inset 0 0 0 calc(var(--fr) + 2px) var(--cur)}      /* 加了一组时，当前这手那格里圈是黄的，和表里那行一样 */
+.mc:hover,.mc.pick,.mx.ed .mc.on{box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 99px var(--sel)}
+.mc.me:hover,.mc.me.pick{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 1px var(--field),inset 0 0 0 99px var(--sel)}
+.mx:not(.stg .mx) .mc:hover,.mx:not(.stg .mx) .mc.pick,.mx.ed .mc:disabled:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.mx:not(.stg .mx) .mc.me{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 1px var(--field)}
+.mc.cg::after{border-color:var(--lock) var(--lock) transparent transparent}
+.lk9{color:var(--cell-tx);filter:none}
+/* 小标题上的动作：颜色块里写动作名，后面是频率 */
+.ac,.ac span,.ac b{color:var(--tx);font-size:12px;line-height:16px;font-weight:400} .ac span{padding:0 4px;color:var(--cell-tx);border-radius:var(--r-s)} .ac b.amber{color:var(--lock)}
+.ac:hover span{box-shadow:inset 0 0 0 1px var(--ink)} .ac[aria-pressed="true"]{background:var(--cur);border-radius:var(--r-s)} .ac[aria-pressed="true"] b:not(.amber){color:var(--cur-tx)} .stg-n{margin-left:auto}
+.actbar{height:18px;margin:4px 0 8px;border-radius:var(--r-s)} .stg-s{max-width:640px} .stg-s p{margin-top:2px} .stg-s .rgv{margin:-4px 0 6px;line-height:18px}
+.stg-ro{contain:inline-size} .stg-ro.two{height:40px;line-height:20px} .stg-ro.two>div{overflow:hidden;text-overflow:ellipsis} .stg-ro.two>div:first-child{margin-right:90px} .cv{white-space:nowrap}
+/* 按牌类的表：直接坐在报告的底上，只留行和行之间的横线（别的边框宽度留着、颜色透明），色条占满一格、数靠左 */
+.cls{grid-template-columns:80px 34px minmax(60px,1fr) repeat(var(--n),42px) var(--vx,);border:solid transparent;border-width:1px 0 0 1px;background:var(--tbl)}
+.cl>*,.cl.hd>*,.cl.gap>*{height:21px;line-height:20px;padding:0 0 0 3px;border:solid transparent;border-width:0 1px 1px 0;border-bottom-color:var(--line-3);color:var(--tx);text-align:left;background:var(--tbl)}
+.cl.hd>*{background:var(--tbl-hd);color:var(--tx-3);border-bottom-color:var(--line-2)} .cl>.cn{color:var(--tx-2)}
+.cl>.cb{padding:0;align-items:stretch} .cb i{height:20px} .cl.gap>*{border-top:1px solid var(--line-2);height:22px}
+.cl.hot>*{background:var(--hot)} .cl>button.cn[aria-pressed="true"]{box-shadow:none;background:var(--cur);color:var(--cur-tx);padding-left:3px;font-weight:400} .cl>button.cn:hover:not([aria-pressed="true"]){color:var(--tx);background:var(--hov)}
+.cl .sw{width:13px;height:13px;margin-top:3px} .sw{border-radius:var(--r-s);box-shadow:none}
+.tbl{background:var(--tbl)} .tbl th,.tbl td{padding:0 6px 0 3px;border:1px solid transparent;border-bottom-color:var(--line-3);height:21px;color:var(--tx);text-align:left!important;font-weight:400} .tbl .me td{background:var(--hot)}
+.tbl th{background:var(--tbl-hd);color:var(--tx-3);border-bottom-color:var(--line-2)}
+/* 范围图：你的用绿，他的用浅红，和节点上两条线同一对颜色 */
+.mx2>div:nth-child(2),.k-opp,.p-opp-map{--range:var(--range-opp)}
+.mc.mc{color:var(--cell-tx)} .mc.mc.no{color:var(--cell-tx-off)}
+/* 换多档：报告里那一块、节点上的记号 */
+.sw-s{font-size:14px;line-height:20px} .sw-p{margin-left:10px;color:var(--link);font-size:12px} .sw-b{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:6px}
+.swc{display:block;background:transparent;border:1px solid transparent;box-sizing:content-box;font:12px var(--font)} .swc text{fill:var(--tx)} .swc text[fill]{fill:var(--link)} .swc .s-h{fill:var(--s-h)} .swc .s-d{fill:var(--s-d)} .swc .s-c{fill:var(--s-c)}
+/* 图里有些颜色是 report.js 写在属性里的，在这里换成变量（属性本身不能动，自测靠它数空心点） */
+.swc [stroke="#e1e1e1"]{stroke:var(--line)} .swc [stroke="#7a7a7a"]{stroke:var(--tx-3)} .swc [stroke="#00f"]{stroke:var(--link)} .swc [stroke="#fff"]{stroke:var(--panel)} .swc [fill="#000"]{fill:var(--ink)} .swc [fill="#fff"]{fill:var(--panel)} .swc [fill="#00f"]{fill:var(--link)}
+.swc .hit{fill:transparent} .swc .hit.hot{fill:color-mix(in srgb,var(--cur) 28%,transparent)} .sw-k{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-size:12px} .sw-k .sw{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-2px} .sw.no{background:var(--panel);box-shadow:inset 0 0 0 1px var(--sw-line)}
+.swt{position:relative;flex:none;border-bottom:1px solid transparent} .swt .tbl{width:auto;margin:0;border-collapse:separate;border-spacing:0;border-left:1px solid transparent} .swt .tbl th,.swt .tbl td{border-width:0 1px 1px 0;padding:0 8px 0 4px;white-space:nowrap} .swt .tbl th{position:sticky;top:0;background:var(--tbl-hd);border-top-width:1px} .swt tr.hot td{background:var(--hot)} .swt .tbl td.now{background:var(--cur);color:var(--cur-tx)} .sw-w{color:var(--link)}
+.r-sub .tag{color:var(--link)}
+/* 对手拿什么牌、前面几条街、翻转点 */
+.r-prev{line-height:20px} .r-flip{margin-top:1px;line-height:18px} .go{padding:0 2px 0 0;background:none;color:var(--link);text-decoration:underline;font:inherit} .r-prev .bad{color:var(--err)}
+.vs{display:flex;flex-wrap:wrap;gap:8px 16px} .vst{border-collapse:collapse;background:var(--tbl)} .vst th,.vst td{height:21px;padding:0 10px 0 4px;border:1px solid transparent;border-bottom-color:var(--line-3);color:var(--tx);text-align:left;font-weight:400;white-space:nowrap} .vst th{background:var(--tbl-hd);color:var(--tx-3);border-bottom-color:var(--line-2)} .vst .cd{padding:0} .vst [data-vs] td{background:var(--hot)} .vs-ev{margin-top:4px;line-height:20px}
+.lkgo{height:17px;line-height:17px;margin-left:12px;padding:0 6px} .tbl.routes{width:auto;margin-top:0}
+.tbl.grp{width:auto;max-width:none;margin-top:4px} .tbl.grp td,.tbl.grp th{padding:0 8px 0 5px;white-space:nowrap} .tbl.grp .num{text-align:right!important} .tbl.grp .bad{color:var(--err)}
+.g-say{margin:2px 0} .g-key{margin-left:14px;color:var(--tx-3)} .g-sw{margin:2px 0} .g-sw>span{display:inline-block;margin-right:18px} .g-more{margin-top:4px}
+/* ---------- 第 10 轮：报告分两块，一个进口一块 ---------- */
+.bh{display:flex;align-items:center;gap:8px;min-height:20px;line-height:18px;margin:0 -8px;padding:0 8px;background:var(--bh);color:var(--tx)} .bh b{flex:none} .rbody .bh b{font-weight:600} .bh .nsub{color:var(--tx-3);font-weight:400;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .bh .nc{min-width:0}
+.r-wrap[data-b]{padding-top:0;padding-bottom:4px} .r-wrap[data-b="hand"]{padding-bottom:6px} .rpane .r-wrap[data-b="res"]{padding-bottom:4px}
+.stage.wiring .node:has(.port.snap[data-t="res"]) [data-b="res"],.stage.wiring .node:has(.port.snap[data-t="hand"]) [data-b="hand"]{position:relative}
+.stage.wiring .node:has(.port.snap[data-t="res"]) [data-b="res"]::after,.stage.wiring .node:has(.port.snap[data-t="hand"]) [data-b="hand"]::after{content:"";position:absolute;inset:0;z-index:6;border:2px solid var(--focus);pointer-events:none}      /* 拖着线：松手会接上的那一块，四条边都亮，盖在内容上面 */
+.fr{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px} .fr .fh{width:auto} .fr .fh[aria-expanded="true"]::before{content:"−"} .ft{margin:4px 0 2px;font-weight:600}
+.r-wrap .stg{margin-top:2px}
+@container (max-width:430px){.stg-f.stg-f{height:42px} .stg .stg-ro.stg-ro{position:relative;z-index:3;background:var(--panel);padding-top:2px} .stg-f .lnk{z-index:4} .acs:has(.ac:nth-child(5)){gap:3px;font-size:11px} .acs:has(.ac:nth-child(5)) .ac,.acs:has(.ac:nth-child(5)) .ac span,.acs:has(.ac:nth-child(5)) .ac b{font-size:11px} .acs:has(.ac:nth-child(5)) .ac{gap:1px} .acs:has(.ac:nth-child(5)) .ac span{padding:0 1px} .stg-h{gap:4px}}      /* 图窄时读数会折行：平时只占两行，多出来的几行指着格子时盖在下面一点；点住一格（.pin）就让出地方来 */
+.stg.pin .stg-f.stg-f.stg-f{height:auto;min-height:42px}
+/* 第 11 轮：一块收成一行；plain 是量手牌节点该摆多低时用的（app.js 的 seatPorts） */
+.bh .chev{margin:0 -4px 0 -5px;padding:0} .bh:has(.chev){cursor:pointer} .rbody:not(.plain)>.r-wrap.shut>:not(.bh){display:none} .shut .chev svg{transform:rotate(-90deg)}
+.plain [data-b="res"]>.fold.fold{display:none} .plain .stg.pin .stg-f.stg-f.stg-f{height:42px}
+.r-wrap:not(.shut) .sum1{display:none}
+.r-ask{line-height:18px;color:var(--tx-3)}
+@media (min-width:620px){.rpane .bh[data-port="res"]{min-height:34px}}      /* 最大化时这一行高一点：双击报告标题最大化以后，鼠标还在原处，再双击就是还原 */
+/* 还没算出来时占位的空框：淡底，不描边 */
+.mx0{border-color:transparent;background:var(--tbl-hd);color:var(--tx-3)}
+
+/* ---------- 第 12 轮：读数面板 ----------
+   正文只有标题、读数、表、图、状态标签。标签灰、数深；行和行之间一根细线；只有“该怎么打”的那个动作上颜色 */
+.rbody i{font-style:normal}
+.rbody .tag{display:inline-block;height:16px;line-height:16px;padding:0 5px;border-radius:var(--r-s);background:var(--line);box-shadow:none;color:var(--tx-2);font-size:11px;white-space:nowrap;cursor:default}
+.rbody .tag::before,.rbody .tag::after{content:none} .rbody .tag.bad{color:var(--err)}
+.tgs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 4px;margin-left:auto;flex:none;max-width:70%} .bh .nsub:not(.sum1)+.tgs{margin-left:0} .bh{flex-wrap:wrap}
+/* 一行读数：左边这一行的名字，右边几个“标签 数” */
+.rr{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px;min-height:22px;line-height:21px;border-bottom:1px solid var(--line-3);color:var(--tx)}
+.rl{flex:none;width:64px;margin-right:-18px;color:var(--tx-3)} .ri{display:inline-block;white-space:nowrap} .ri i{color:var(--tx-3)} .ri b,.ro-n{color:var(--tx)}
+.r-flip.r-flip{margin-top:0;line-height:21px;color:var(--tx)} .vs-ev.vs-ev{margin-top:0;line-height:21px} .vs-ev .rl{width:auto;margin-right:0}
+/* 策略小表 */
+.st{border-collapse:collapse;margin-top:2px;width:100%} .st.r-big{font-size:12px;line-height:21px}
+.st th,.st td{height:22px;padding:0 12px 0 0;border-bottom:1px solid var(--line-3);text-align:left;font-weight:400;white-space:nowrap;color:var(--tx)} .st th{color:var(--tx-3)} .st th,.st td{width:96px} .st tr>:first-child{width:64px;padding-right:0} .st tr>:last-child{width:auto;padding-right:0}
+.st thead th{border-bottom-color:var(--line-2)} .st thead th:first-child{color:var(--tx-3)} .st thead th:not(:first-child){color:var(--tx)}
+.rbody .st .v{display:inline-block;line-height:17px;padding:0 6px;border-radius:var(--r-s);color:var(--cell-tx);font-weight:600} .st th>i{margin-left:5px;padding:1px 4px;border-radius:var(--r-s);background:var(--cur);color:var(--cur-tx);font-size:11px}
+.st.soft td{color:var(--tx-3)} .st .tag{margin-left:4px} .ro-was{color:var(--tx-3)} .ro-arr{margin:0 3px;color:var(--tx-3)}
+/* 右下角的脚注 */
+.r-ask{display:flex;justify-content:flex-end;align-items:center;gap:3px;margin-top:4px;line-height:18px;color:var(--tx-3);cursor:default} .r-ask .qm{width:16px;height:16px;line-height:16px} .cg-k{margin-right:auto} .cg-k i{display:inline-block;width:0;height:0;margin-right:4px;vertical-align:2px;border:3px solid;border-color:var(--lock) var(--lock) transparent transparent}
+/* 没有内容时的空位 */
+.r-void{height:44px;line-height:44px;margin-top:4px;border-radius:var(--r-s);background:var(--tbl-hd);color:var(--tx-3);text-align:center}
+/* 一排里只开着一段：上面的按钮就是标题，下面不再写一遍 */
+.r-wrap>.fold>.ft{display:none} .r-wrap>.fold:has(>.ft)~.fold>.ft,.r-wrap>.fold:has(~.fold>.ft)>.ft{display:block}
+.fh .fh-n{color:var(--tx-3)} .fb{padding-bottom:6px}
+/* 两张图一起变的看法说明和按钮：只留第一张下面那一份 */
+.stg:has(.stg-f>.lnk)~.stg .stg-f>.lnk,.stg:has(.stg-f>.lnk)~.stg .stg-ro>.dim{display:none}
+.stg-ro .ri{margin-right:12px} .stg-ro .dim .ri,.stg-ro .dim .ri i{color:var(--tx-3)} .ro-n{display:inline-block;min-width:26px;margin-right:10px} .ro-why .ri{margin-right:14px} .stg-ro .tag{margin-right:4px}
+/* 表 */
+.rbody .tbl.r-prev,.rbody .seen-no,.swt .tbl{width:auto} .r-prev td,.r-prev th,.seen-no td,.seen-no th{padding-right:20px} .seen-no{margin-top:4px} .seen-no td{white-space:normal} .seen-no td:first-child,.seen-no td:last-child{color:var(--tx-3)} .seen-no td .ct,.seen-t .ct{white-space:nowrap}
+.vs{align-items:flex-start} .vst .mut{color:inherit;margin-left:8px} .lkgo{margin-left:0} .tbl .ri{margin-right:12px} .swt .tag{margin-left:5px} .sw-w.tag{color:var(--tx-2)}
+.sw-s{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:12px} .sw-n{color:var(--tx-3)} .sw-p.tag{margin-left:0;color:var(--tx-2)} .sw-k{color:var(--tx-3)}
+.g-say{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px} .g-key{margin-left:0} .g-b{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-2px;box-shadow:inset 0 0 0 3px var(--ink)} .g-b.p{box-shadow:inset 0 0 0 1px var(--ink)} .g-b.d{box-shadow:none;outline:2px dashed var(--ink);outline-offset:-2px}
+.g-key.g-nr{display:none} .nar .g-key.g-nr{display:inline} @media (max-width:620px){.g-key.g-nr{display:inline}}

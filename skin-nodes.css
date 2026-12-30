@@ -1,0 +1,139 @@
+/* 顶栏、画布、节点、连线、控件、弹出的东西。接在 skin-tokens.css 后面；只换样子，不动排法。
+   画法：分块靠底色深浅，不描边；一行里名字靠左、浅字，值靠右、深字；只有 400 和 600 两档粗细。
+   尺寸、边距、边框宽度都有用（连线端点是按固定的数算的），看不见的边是留位置的，别删。 */
+/* 坐在弹出层和报告上的按钮：平时、悬停。甲、丙和别处的按钮一样；乙的 --btn 和弹出层几乎同色，看不出来，换成深一档的 */
+:root{--btn-p:var(--btn);--btn-ph:var(--btn-h)}
+body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;line-height:1.4}
+b{font-weight:600}
+/* 牌字在顶栏、节点、弹出层里都是平常粗细；节点标题里的跟标题一样 */
+.bar .ct,.strip .ct,.nb .ct,.pop .ct,.menu .ct,.palette .ct,.nb b,.pop b,.hs p b,.menu .mtext b{font-weight:400}
+button:focus-visible,input:focus-visible,.pop button:focus-visible,.wd button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.nh button:focus-visible{outline-color:var(--band-tx)}
+/* 按钮 */
+.tool,.lnk{border-radius:var(--r-s);background:var(--btn);box-shadow:none;color:var(--tx-2)}
+.lnk,.pop .tool{background:var(--btn-p)} .lnk:hover:not(:disabled),.lnk[aria-expanded="true"],.pop .tool:hover:not(:disabled){background:var(--btn-ph)}
+.tool:disabled,.lnk:disabled,.pop .tool:disabled{color:var(--tx-off);opacity:1;background:color-mix(in srgb,var(--btn) 45%,transparent);box-shadow:none}
+.lnk:active:not(:disabled){background:var(--on)}
+/* 下拉、能点开的值：整行一条亮底，没有边。悬停的底往亮里调一点：--hov 和节点底几乎一样，直接用整条会像消失了 */
+.cbtn,.wd{border-radius:var(--r-m);background:var(--field);box-shadow:inset 0 0 0 1px var(--field-line);color:var(--tx-3)}
+.cbtn{height:22px} .cbtn:hover,.wd .val:hover,.wd .arr:hover:not(:disabled){background:color-mix(in srgb,var(--hov) 60%,var(--field));color:var(--tx-3)}
+.ic.car,.wd .arr{color:var(--tx-3)} .cbtn .who{color:var(--tx-3)}
+/* 单选：连在一起的一条槽，选中的那格是亮底；槽边那 2px 是用内框画的，不占地方 */
+.seg{box-shadow:none;background:var(--btn-p);gap:0;border-radius:var(--r-m);overflow:visible}
+.seg button,.seg-s button,.tl .seg-s button{height:22px;padding:0 8px;background:none;color:var(--tx-2);display:inline-flex;align-items:center;border-radius:var(--r-m)}
+.seg button:hover:not(:disabled){background:var(--btn-ph);color:var(--tx)}
+.seg button.on,.seg button.on:hover:not(:disabled){background:var(--field);color:var(--tx);font-weight:400;box-shadow:inset 0 0 0 2px var(--btn-p)}
+.seg button:disabled,.seg button.dis,.seg button.dis:hover{color:var(--tx-off);background:none}
+/* 换位置那个弹窗里名字那一栏很窄，“Hero”会碰到槽：槽的左头少画 3px */
+.pl .seg{clip-path:inset(0 0 0 3px round var(--r-m))}
+/* 路径小标签：看哪一步、动作线 */
+#steps{gap:2px;background:none}
+#steps button,.cn1{height:20px;padding:0 6px;border:2px solid;border-color:var(--sunk);border-radius:var(--r-s);background:var(--check);color:var(--cell-tx);font-weight:400}
+#steps button{background:var(--btn);color:var(--tx-2)}
+#steps button::before{display:none}
+.cn1[data-chain="pre"]{background:var(--h-in);color:var(--band-tx)}
+#steps button.on,.cn1.cur,#steps button.on:hover:not(:disabled){background:var(--cur);color:var(--cur-tx);font-weight:600;box-shadow:none}
+#steps button:hover:not(:disabled):not(.on){background:var(--btn-h)}
+.cn1:hover{filter:brightness(1.06);background:var(--check)} .cn1[data-chain="pre"]:hover{background:var(--h-in)}
+#steps button:disabled{color:var(--tx-off)}
+.cn1{gap:5px} .cn1 b,.cn1 .ct{font-weight:inherit;color:inherit} .cn1 .dim,.cn1 .la{color:inherit} .chain{gap:2px}
+.cn1.b33{background:var(--bet-33)} .cn1.b75{background:var(--bet-75)} .cn1.b150{background:var(--bet-150)} .cn1.ball{background:var(--bet-all)}
+.cn1.cur.cur{background:var(--cur);color:var(--cur-tx)} .cn1.lk1{background:var(--edit)} .cn1.lk1:hover{background:var(--edit)}
+.cn1.off,.cn1.off b{background:var(--btn);color:var(--tx-3)}
+/* 牌：没有白牌片，只有花色字 */
+.cd{height:auto;min-width:0;padding:0 2px;background:none;font-weight:400} .cd i{font-size:1em} .cds{gap:1px}
+.tag{background:none;color:var(--tx);font-weight:400;padding:0} .tag::before{content:"（"} .tag::after{content:"）"} .seg .tag{margin-left:0} .seg button:not(.on) .tag{background:none;color:inherit} .tag.dim{box-shadow:none}
+.s-s{color:var(--s-s)} .s-h.s-h{color:var(--s-h)} .s-d.s-d{color:var(--s-d)} .s-c.s-c{color:var(--s-c)}
+/* 分组框：框看不见，只留位置，标题压在上边线上 */
+.gb{position:relative;border:1px solid var(--sunk);padding:12px 5px 5px;margin-top:8px}
+.gb>.gt{position:absolute;left:6px;top:-8px;padding:0 3px 0 2px;background:var(--panel);line-height:16px}
+/* 画布：一层跟着平移、缩放走的点 */
+.stage{background-color:var(--bg);background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.5px);background-size:calc(20px*var(--gk,1)) calc(20px*var(--gk,1));background-position:var(--gx,0) var(--gy,0)}
+/* 节点：通栏标题带（颜色按节点是哪一类），身体平的，外面一圈淡线 */
+.node{border-radius:var(--r-l);box-shadow:0 0 0 1px var(--node-line);outline:0} .node.st-err{box-shadow:0 0 0 2px var(--err)}
+.node.sel,.node:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.nh{background:var(--h);border:0;gap:4px;padding:0 5px 0 3px}
+.nt{flex:none;max-width:120px;height:20px;padding:0 6px;border:2px solid;border-color:var(--sunk);background:none;font-size:12px;font-weight:600} .nt,.node.sel .nt,.nt .ic{color:var(--band-tx)} .nsub{color:var(--tx-3);font-weight:400} .nh .nsub{color:var(--band-tx-2)}
+.node.viewed .nt{background:none} .ncs .ct{color:inherit}
+.chev{color:var(--tx-3)} .chev:hover{color:var(--tx)} .nh .chev{color:var(--band-tx-2)} .nh .chev:hover{color:var(--band-tx)}
+.eye{border-radius:var(--r-s);background:var(--band-btn);color:var(--band-tx);box-shadow:none} .eye:hover{background:color-mix(in srgb,var(--band-tx) 24%,transparent);color:var(--band-tx)} .eye.on{background:var(--cur);color:var(--cur-tx);box-shadow:none}
+.badge,.st-err .badge,.st-run .badge{color:var(--band-tx)}
+.nb{margin:0 5px 5px;border:1px solid var(--sunk);border-top:0;padding:4px 0 6px} .node{padding-bottom:1px}
+.pr{padding:0 9px;color:var(--tx-2)} .port{border-radius:50%;width:9px;height:9px;box-shadow:none} .port.in{left:-11px} .port.out{right:-11px}
+.port.nc{background:var(--node);box-shadow:inset 0 0 0 2px var(--pc)} .port:hover,.stage.wiring .port.can{box-shadow:0 0 0 2px var(--focus)} .stage.wiring .port.snap{box-shadow:0 0 0 4px var(--cur)}
+.wd{margin:4px 5px 0} .wd .val,.la{color:var(--tx-3)} .wd .val b{color:var(--tx)} .wd.one .val{padding:0 5px 0 4px} .wd.edit{box-shadow:inset 0 0 0 1px var(--focus);padding:0 5px 0 4px} .wd .ed input{color:var(--tx)}
+/* 底池、后手；一个决定一块：上面写谁、做了什么，下面一排是能选的动作 */
+.info b{font-weight:400;color:var(--tx)} .info{display:flex;justify-content:space-between;height:18px;line-height:18px;padding:0 9px;white-space:nowrap;color:var(--tx-3)}
+.step{margin:4px 5px 0;border-radius:var(--r-m);background:var(--field);box-shadow:inset 0 0 0 1px var(--field-line);padding:1px 4px 4px;white-space:nowrap}
+.s1{display:flex;justify-content:space-between;height:19px;line-height:19px} .s1 .who{color:var(--tx-3)} .s1 .did{color:var(--tx)} .s1 .who.cur{background:var(--cur);color:var(--cur-tx);font-weight:600;border-radius:var(--r-s);padding:0 3px;margin-left:-3px}
+.s1 button.who{height:19px;line-height:19px;padding:0;margin:0;background:none;color:var(--tx-3);font:inherit;text-align:left;border-radius:var(--r-s);box-shadow:none;cursor:pointer} .s1 button.who.cur{background:var(--cur);color:var(--cur-tx);font-weight:600;padding:0 3px;margin-left:-3px} .s1 button.who:hover:not(.cur){background:var(--hov)}
+.node.over .step,.node.over .wd,.node.over .info,.node.over .mrb{opacity:.55}
+.step.mod .who::before{content:"";display:inline-block;width:6px;height:6px;margin:0 5px 1px 0;background:var(--lock)}
+.s2{display:flex;flex-wrap:wrap;gap:3px} .s2 button{height:18px;line-height:18px;padding:0 4px;background:var(--btn);box-shadow:none;color:var(--tx-2);border-radius:var(--r-s)}
+.s2 button.on{box-shadow:none;color:var(--cell-tx);font-weight:600} .s2 button:hover:not(.on){background:var(--btn-h)} .s2 button.na:not(.on),.wd.na .val,.wd.na .val b{color:var(--tx-off)}
+.wd.ro{cursor:default} .wd.ro .val:hover{background:none} .menu button.na,.lnk.na{color:var(--tx-off)}
+/* 节点最下面的“更多” */
+.mrb{display:flex;align-items:center;gap:5px;height:18px;margin:4px 5px 0;padding:0 5px 0 4px;color:var(--tx-3)} .mrb i{width:11px;height:11px;border:1px solid var(--line-2);background:var(--field);font:11px/9px var(--font);text-align:center} .mrb:hover i{background:var(--hov)} .mrb:hover{color:var(--tx)}
+.step .ed{display:inline-flex;align-items:center;gap:2px} .step .ed b{font-weight:400} .step .ed input{width:28px;height:15px;padding:0 2px;border:0;border-radius:var(--r-s);background:var(--field);box-shadow:inset 0 0 0 1px var(--focus);color:var(--tx);font:inherit;text-align:right;outline:none;user-select:text;-webkit-user-select:text} .step .ed input.bad{box-shadow:inset 0 0 0 1px var(--err)}
+/* 连线：2px，垫一条比它宽 2px 的画布色，两条线交叉时分得开 */
+.lk .rim,.lk.p-res .rim{stroke:var(--bg);stroke-width:4} .lk .vis,.lk.p-res .vis{stroke-width:2} .lk:hover .vis{stroke:var(--ink)} .lk.sel .vis,.lk.hot .vis{stroke:var(--focus);stroke-width:3}
+.mid{border-radius:var(--r-s);background:var(--field);color:var(--tx-2);box-shadow:inset 0 0 0 1px var(--line-2)} .mid:hover,.mid:focus-visible{background:var(--btn-h);color:var(--tx)}
+.mid:hover::after,.mid:focus-visible::after{box-shadow:var(--pop-sh)}
+.toolbox{border-radius:var(--r-m);background:var(--pop);box-shadow:var(--pop-sh)} .toolbox button{background:none;color:var(--tx-2)} .toolbox button:hover{background:var(--btn-ph);color:var(--tx)} .marquee{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 6%,transparent)}
+.key,.stage-hint{border-radius:var(--r-s);box-shadow:none;color:var(--tx-3)} .dot{border-radius:50%;box-shadow:none} .cat{border:0;box-shadow:none}
+/* 弹窗、菜单 */
+.pop,.menu,.palette{background:var(--pop);box-shadow:var(--pop-sh);border-radius:var(--r-m)} .menu button:hover:not(:disabled),.menu button:focus-visible,.pal-item.cur,.pal-item:hover{background:var(--btn-ph)} .menu button:disabled{color:var(--tx-off)} .menu .sep{background:var(--line)} .pal-item .dot{box-shadow:none}
+.palette input,.rx textarea,.ni{border-radius:var(--r-s);background:var(--field);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line-2);outline:none} .palette input:focus,.rx textarea:focus,.ni:focus{box-shadow:inset 0 0 0 1px var(--focus)} .ni:focus-visible{outline:none} .ni.bad,.ni.bad:focus{box-shadow:inset 0 0 0 1px var(--err)}
+.ni{width:52px;text-align:left;padding:0 3px} .ni+em{color:var(--tx-3)} .rx{border-top-color:var(--line)}
+/* 滑条 */
+.tr{border-radius:0;height:4px;background:var(--line);box-shadow:inset 0 1px var(--line-2),inset 0 -1px var(--line-2)}
+.tl .tr{background:var(--line);box-shadow:inset 0 1px var(--line-2),inset 0 -1px var(--line-2)}
+.tr::before{inset:-13px -4px} .tr u{top:-9px;width:10px;height:21px;margin-left:-5px;border-radius:var(--r-s);background:var(--ink)} .tr:focus-visible u{box-shadow:0 0 0 1px var(--field),0 0 0 2px var(--focus)}
+.tr s{top:-9px;height:22px;width:2px;background:var(--ink)}
+.tr::after{content:"";position:absolute;inset:-9px 0;pointer-events:none;background:linear-gradient(90deg,var(--line-2) 1px,transparent 1px) 0 0/10% 4px repeat-x,linear-gradient(90deg,var(--line-2) 1px,transparent 1px) 0 100%/10% 4px repeat-x} .tr u,.tr s{z-index:1}
+/* 锁定：一个动作一行，整行铺动作色 */
+.lr{height:36px;margin:0;padding:0 10px 0 6px;position:relative;color:var(--cell-tx)} .lr:not(.lr~.lr){margin-top:8px} .lr>*{position:relative} .lr>.sw{position:absolute;inset:0;width:auto;height:auto;box-shadow:none} .lr .ln{text-align:right;width:70px} .lw{color:var(--cell-tx)} .lr em{color:var(--cell-tx)}
+.lx{margin:0;padding:0 6px 4px 90px}
+/* 勾选框 */
+.ck{color:var(--tx)} .ck i{width:13px;height:13px;border-radius:var(--r-s);background:var(--field);box-shadow:inset 0 0 0 1px var(--line-2)} .ck.on i::after{border-color:var(--ink);top:3px} button.ck:hover{background:var(--hov)} .ck-n,.ck.hd,.ck.hd .ck-n{color:var(--tx-3)}
+.cc,.kc{background:var(--btn);box-shadow:none} .cc{border-radius:0;box-shadow:0 0 0 1px var(--line-2)} .cc:hover:not(:disabled),.kc:hover:not(:disabled){background:var(--btn);box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 99px var(--sel)}
+.combos{gap:1px;padding:1px} .kc.on,.cc.on,.kc.on:hover:not(:disabled),.cc.on:hover:not(:disabled){background:var(--cur)} .kc:disabled,.cc:disabled{background:var(--on)} .cc:disabled{box-shadow:0 0 0 1px var(--line-2)} .kc:disabled .ct,.cc:disabled .ct{opacity:.5}
+/* 标题带和动作线里的牌是单色的，跟着那一块的字色走 */
+.nt.nt .ct *,.cn1.cn1 .ct *,.nt.nt .ct,.cn1.cn1 .ct{color:inherit}
+/* 报告正在看的那个输出口：垫当前色、深框，名字也垫当前色；输出口能点 */
+.port.out{cursor:pointer} .port.out.on{background:var(--cur);box-shadow:0 0 0 2px var(--ink)} .pr.on>span{background:var(--cur);color:var(--cur-tx);border-radius:var(--r-s);padding:0 3px;margin:0 -3px}
+/* 报告节点：标题栏下面直接是报告；进线的口在左边，不占一行 */
+.k-report{background:var(--panel)} .k-report .nh{height:26px} .k-report .nt{max-width:none} .k-report .nsub{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-report .pr{position:absolute;left:0;top:30px;width:0;padding:0} .k-report .port.in{left:-5px} .node.fold .pr,.node.fold .rbody,.node.fold .rsz{display:none}
+.k-report .rbody{min-height:46px}
+.rsz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--line-2) 50%,var(--line-2) 56%,transparent 56%,transparent 68%,var(--line-2) 68%,var(--line-2) 74%,transparent 74%,transparent 86%,var(--line-2) 86%,var(--line-2) 92%,transparent 92%)} .rsz:hover{background-color:var(--hov)}
+.port.out:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+/* 锁定：对手那一行右边的小锁，锁了就垫锁定的颜色；行名旁边和底下那条的小锁记号 */
+.s1:has(>.lkb){margin-right:-2px} .s1 .did{margin-left:auto} .lkb{flex:none;width:18px;height:17px;margin:1px 0 0 4px;padding:0;display:grid;place-items:center;border-radius:var(--r-s);background:none;box-shadow:none;color:var(--tx-2)} .lkb .ic{width:12px;height:12px} .lkb:hover{background:var(--btn-h)} .lkb.on{background:var(--edit);box-shadow:none;color:var(--cell-tx)} .lkb.na{color:var(--tx-off)}
+.lkm{display:inline-block;flex:none;width:12px;height:12px;margin-left:2px;color:inherit;vertical-align:-1px} .lkm svg{display:block;width:100%;height:12px} .lkm.no{color:var(--tx-3)}
+.k-lock .nt{flex:0 1 auto;max-width:none} .nh .use{flex:none;width:16px;height:18px;margin:0 1px 0 0;padding:0;display:grid;place-items:center;background:none} .offt{flex:none;white-space:nowrap;color:var(--band-tx-2)}
+.mrs .mrb+.wd{margin-top:4px}
+.swm{flex:none;font-style:normal;font-weight:400;padding:0 3px;line-height:14px;border-radius:var(--r-s);background:var(--btn);color:var(--tx-2);box-shadow:none}
+.k-sweep .ni{width:40px} .k-sweep .tl .ni+em{margin:0 6px 0 -6px}
+.menu.note{max-width:min(440px,calc(100vw - 16px))}
+/* 锁定节点：现成的两个倍数；换多档的进度和停止；报告里跳去锁定的按钮；几路的表 */
+.nh .nsub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkq{display:flex;align-items:center;gap:3px;margin:3px 5px 0;height:18px;white-space:nowrap} .lkq button{height:18px;padding:0 4px;border-radius:var(--r-s);background:var(--btn);box-shadow:none;color:var(--tx-2)} .lkq button:hover{background:var(--btn-h)} .lkq span{margin-left:auto;color:var(--tx-3)}
+.swp{flex:none;margin-left:auto;white-space:nowrap;color:var(--tx-3)} .nh .swp{color:var(--band-tx-2)} .swb{display:flex;justify-content:flex-end;margin:4px 5px 0}
+/* ---------- 第 8 轮：手牌节点、一组手牌、顶栏摘要 ---------- */
+.p-hand{--pc:var(--c-hand)} 
+.sum{height:22px;padding:0 3px;border-radius:var(--r-s);background:none;color:var(--tx);font-size:13px} .sum:hover{background:var(--hov);box-shadow:none} .bar-hand{gap:2px} .bar-hand .lab{color:var(--tx-3);padding:0 1px}
+.gh{display:grid;grid-template-columns:repeat(6,max-content);gap:1px;padding:1px;margin-top:4px} .gh .cc{height:22px;padding:0 6px;background:var(--btn)} .gh .cc.in{background:var(--cur)} .gh .cc.in:disabled{background:var(--cur);box-shadow:inset 0 0 0 2px var(--ink)} .gh .cc.in:disabled .ct{opacity:1}
+.k-group .mx,.k-list .mx{margin-top:6px}
+.pal-item.off,.pal-item.off *{color:var(--tx-off)} .pal-item.off .dot{opacity:.4}
+.pal-list{max-height:min(380px,calc(100vh - 90px))}      /* 七项都露出来，不用滚 */
+
+/* ---------- 一样东西只写一次 ---------- */
+/* 手牌节点：标题说过是谁的手牌，接口那行和牌面排成一行（接口的位置不变） */
+.k-hand:not(.fold) .pr{height:0} .k-hand:not(.fold) .pr>span{display:none} .k-hand:not(.fold) .pr .port{top:10px} .k-hand .wd[data-row="hero"]{margin-top:0} .k-hand .wd[data-row="hero"] .val b{margin:0 auto 0 0}
+/* 改过手牌：这一行没有名字，蓝色小方块放在牌前面 */
+.k-hand .wd.mod[data-row="hero"] .val::before{content:"";flex:none;width:6px;height:6px;background:var(--lock)}
+/* 翻前：范围的设置就在它的输出口那一行上 */
+.pr>.wd{flex:1;min-width:0;height:18px;margin:0 -4px} .pr.on>.wd .val>span{background:var(--cur);color:var(--cur-tx);border-radius:var(--r-s);padding:0 3px;margin:0 -3px}
+/* “更多”里的小标题：Hero、对手、双方 */
+.mrg{height:18px;line-height:18px;margin:4px 5px 0;padding:0 4px;color:var(--tx-3)}

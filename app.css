@@ -1,0 +1,409 @@
+/* 长相照参考的节点编辑器做，数是从它们的源码和官方样式里量来的（见《节点交互参考拆解》里“长相”一节）：
+   - 画布、节点底色、线、节点里的参数槽：ComfyUI 经典画布（底 #222 上每 10px 一条暗线、每 100px 一条更暗的线；
+     节点 #353535；线 3px 外加半透明黑边；参数槽 20px 高、深底灰边、左标签右数值）
+   - 接口压在节点边上、带深色描边，每行 20px，小圆角：Blender 节点编辑器
+   全灰阶平涂，没有渐变和发光；字只有 12px（节点名 13px、结论一句 18px）。
+   颜色只在有含义的地方出现：
+   - 接口和线的颜色 = 传的是什么（你的范围 / 对手的范围 / 结果）
+   - 节点标题栏的底色 = 节点是哪一类（输入 / 求解 / 改动 / 查看），用的是 ComfyUI 自带那组节点色里“标题”的那个值（blue #223、green #232、yellow #432），比节点身子暗一档
+   - 报告里的动作：弃牌蓝，过牌和跟注绿，加注红，下注红、越大越深（各家求解器通用的一套）；橙=在范围里；琥珀=你改过的地方和它带来的变化。
+     所以“你的范围”那条线用青色，不用蓝的 */
+:root{
+  color-scheme:dark;
+  --bg:#1b1b1b; --grid-1:#171717; --grid-2:#141414;
+  --bar:#171718; --panel:#202020; --strip:#282828; --node:#353535; --pop:#262626;
+  --field:#222; --btn:#303030; --btn-h:#3c3c3c; --on:#565656;
+  --line:#111; --line-2:#4e4e4e; --line-3:#3a3a3a; --slot:#666;
+  --tx:#ddd; --tx-2:#aaa; --tx-3:#8f8f8f;
+  --fold:#4977c6; --call:#5ca75f; --check:#5ca75f; --raise:#a23a3c; --mix:#4a4a4a;
+  --bet-33:#e04b46; --bet-75:#be3f3a; --bet-150:#94322f; --bet-all:#62201d;
+  --range:#c77621; --cell:#1a1a1a; --cell-off:#131313; --cell-line:#2e2e2e; --sh:0 1px 1px rgba(0,0,0,.65);
+  --fold-t:#8fb3ee; --call-t:#6cc596; --raise-t:#ec8d79;
+  --lock:#d9a441; --err:#e25c5c;
+  --c-you:#5fc4c4; --c-opp:#b39ddb; --c-res:#c4c4c4;
+  --h-in:#222233; --h-solve:#223322; --h-edit:#443322; --h-view:#2a2a2a;
+  --face:#e8e8e8; --ink:#1a1a1a; --face-red:#c8372d; --red:#ee7d73;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+  --r-s:2px; --r-m:4px; --r-l:6px;
+  --f-s:12px; --f-m:13px; --f-l:15px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--tx);font:var(--f-s)/1.5 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:1px solid #fff;outline-offset:1px}
+kbd{font:var(--f-s)/1 var(--font);color:var(--tx-3)}
+b{font-weight:600}
+p,h3{margin:0}
+[hidden]{display:none!important}
+.p-you{--pc:var(--c-you)} .p-opp{--pc:var(--c-opp)} .p-res{--pc:var(--c-res)}
+.c-in{--h:var(--h-in)} .c-solve{--h:var(--h-solve)} .c-edit{--h:var(--h-edit)} .c-view{--h:var(--h-view)}
+.amber{color:var(--lock)}
+.dim{color:var(--tx-3)}
+
+/* ---------- 顶栏 ---------- */
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:36px minmax(0,1fr)}
+.bar{display:flex;align-items:center;gap:12px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--bar);position:relative;z-index:5;min-width:0}
+.bar-hand{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.bar-hand .bd{margin-left:10px}
+.bar-gap{flex:1}
+/* 能点开换的位置和牌：放在一个深色槽里，右边一个小箭头，和节点上的设置行一个样；翻牌三张没有槽 */
+.cbtn{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 5px 0 3px;border-radius:var(--r-m);background:var(--field);box-shadow:0 0 0 1px var(--slot) inset}
+.cbtn:hover{background:var(--btn-h)}
+.cbtn.seat{padding:0 6px;color:var(--tx)} .cbtn .who{color:var(--tx-3)} .bar-hand .seat:not(:first-child){margin-left:8px}
+.ic.car{width:7px;height:5px;color:var(--tx-3);flex:none}
+.tool{height:24px;padding:0 9px;border-radius:var(--r-m);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;background:var(--btn);box-shadow:0 0 0 1px var(--line-2) inset;flex:none}
+.tool:hover:not(:disabled){background:var(--btn-h)}
+.tool:active:not(:disabled){background:var(--on)}
+.tool:disabled{color:var(--tx-3);opacity:.55}
+.tool svg{width:11px;height:11px}
+.tool.sq{width:24px;padding:0}
+
+/* ---------- 通用：并排的选项按钮、牌、小标 ---------- */
+.seg{display:inline-flex;border-radius:var(--r-m);box-shadow:0 0 0 1px var(--line-2);background:var(--line-2);gap:1px;overflow:hidden}
+.seg button{height:24px;padding:0 11px;background:var(--btn);color:var(--tx-2);white-space:nowrap}
+.seg button:hover:not(:disabled){background:var(--btn-h);color:var(--tx)}
+.seg button.on{background:var(--on);color:#fff;font-weight:600}
+.seg-s button{height:22px;padding:0 10px}
+.seg .tag{margin-left:6px}
+.tag{display:inline-block;line-height:16px;padding:0 4px;border-radius:var(--r-s);background:var(--face);color:var(--ink);font-weight:600;white-space:nowrap}
+.seg button:not(.on) .tag{background:var(--line-2);color:var(--tx)}
+.tag.dim{background:none;box-shadow:0 0 0 1px var(--line-2) inset;color:var(--tx-2);font-weight:400}
+.cd{display:inline-flex;align-items:center;justify-content:center;gap:1px;height:1.55em;min-width:1.8em;padding:0 .25em;border-radius:var(--r-s);background:var(--face);color:var(--ink);font-weight:700;line-height:1;letter-spacing:-.01em}
+.cd i{font-style:normal;font-size:.82em}
+.cd.red{color:var(--face-red)}
+.cds{display:inline-flex;gap:2px;vertical-align:middle}
+.ct{white-space:nowrap;font-weight:600;color:var(--tx)}
+.ct i{font-style:normal}
+.ct i.red{color:var(--red)}
+.ic{width:12px;height:12px;flex:none}
+.v{font-weight:600;white-space:nowrap;color:var(--tx)}
+.v-F{color:var(--fold-t)} .v-C{color:var(--call-t)} .v-R,.v-A{color:var(--raise-t)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 1px #1a1a1a;flex:none}
+.cat{display:inline-block;width:20px;height:12px;border-radius:var(--r-s);background:var(--h);box-shadow:0 0 0 1px var(--slot);flex:none}
+
+/* ---------- 整页是节点画布；把一个报告最大化时，上面一条（还原、这手牌的动作线、撤销）加它自己 ---------- */
+.body{min-height:0;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.app[data-mode="graph"] .strip,.app[data-mode="graph"] .rpane{display:none}
+.app[data-mode="report"] .stage{visibility:hidden;position:absolute;inset:0;pointer-events:none}   /* 最大化时画布不显示、不占地方，但照样排版：这时候改了设置，节点多高还量得到，该往下推的照样推 */
+.strip{flex:none;display:flex;align-items:center;gap:12px;height:30px;padding:0 10px;background:var(--strip);border-bottom:1px solid var(--line)}
+.chain{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;padding:1px}
+.chain.more::before,.chain.more-r::after{content:"…";color:var(--tx-3);flex:none}
+.cn1{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:var(--r-s);background:var(--node);color:var(--tx-2);flex:none}
+.cn1:hover{background:var(--on)}
+.cn1.mod>span:first-child::before,.wd.mod .val>span::before,.tool.mod::before{content:"";display:inline-block;width:6px;height:6px;margin:0 5px 1px 0;background:var(--lock)}      /* 和实战那手牌不一样的地方 */
+.tool.mod::before{margin:0}
+.hist{display:inline-flex;gap:4px;flex:none;cursor:default}
+.cn1 b{font-weight:400;color:var(--tx)}
+.cn1 .ct{font-weight:400}
+.cn1.lk1{background:var(--h-edit)} .cn1.lk1:hover{background:#5a4530}
+.cn1.cur{box-shadow:0 0 0 1px var(--tx-2) inset}
+.cn1.off,.cn1.off b{color:var(--tx-3);text-decoration:line-through}
+.cn1.moot{opacity:.55}
+.cn1.rv{padding-right:17px}
+.cn1.run .ic{width:10px;margin:0 -12px 0 -4px}      /* 河牌那一格右边一直留着空，正在算的“···”放在里面：出来、消失时这一格不变宽 */
+.stage{flex:1;min-height:0;position:relative;overflow:hidden;overflow:clip;outline:none;cursor:default;touch-action:none;user-select:none;-webkit-user-select:none;background-color:var(--bg);
+  background-image:linear-gradient(var(--grid-2) 1px,transparent 1px),linear-gradient(90deg,var(--grid-2) 1px,transparent 1px),linear-gradient(var(--grid-1) 1px,transparent 1px),linear-gradient(90deg,var(--grid-1) 1px,transparent 1px);
+  background-size:calc(100px*var(--gk,1)) calc(100px*var(--gk,1)),calc(100px*var(--gk,1)) calc(100px*var(--gk,1)),calc(10px*var(--gk,1)) calc(10px*var(--gk,1)),calc(10px*var(--gk,1)) calc(10px*var(--gk,1));
+  background-position:var(--gx,0) var(--gy,0)}
+.stage.panning{cursor:grabbing}
+.rpane{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--panel)}
+/* 报告里面：--gw 一张 13×13 多宽、--gc 并排几张、--cw --ch 一格多大、--cfs 格子里的字，都由 app.js 按这个报告节点的宽度定好写在 .rbody 上 */
+.rbody{cursor:default}
+.r-wrap{display:grid;grid-template-columns:repeat(var(--gc),var(--gw));gap:0 14px;padding:2px 8px 6px}
+.r-wrap>*{grid-column:1/-1;min-width:0}
+.r-wrap>.stg{grid-column:auto;max-width:var(--gw)}
+.node .r-wrap{grid-template-columns:repeat(var(--gc),minmax(var(--gw),1fr))}      /* 字能用满节点的宽，图照格子的宽 */
+.rpane .r-wrap{padding-bottom:28px;justify-content:center}
+
+/* ---------- 画布 ---------- */
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.world{transition:none} .world.anim{transition:transform .2s ease-out}
+.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.lk path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lk .hit{stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.lk .rim{stroke:rgba(0,0,0,.5);stroke-width:7;pointer-events:none}
+.lk .vis{stroke:var(--pc);stroke-width:3;pointer-events:none}
+.lk.p-res .vis{stroke-width:2} .lk.p-res .rim{stroke-width:5}
+.lk:hover .vis{stroke:color-mix(in srgb,var(--pc) 60%,#fff)}
+.lk.sel .vis{stroke:#fff}
+.lk.hot .vis{stroke:#fff;stroke-width:5}
+.lk .amb{display:none}
+.lk.tmp .vis{stroke-dasharray:5 5}
+.lk.tmp.ok .vis{stroke-dasharray:none}
+/* 线中间的加号：点它在这里加一个锁定，指上去旁边写“加锁定” */
+.mid{position:absolute;z-index:2;width:18px;height:18px;border-radius:var(--r-m);display:grid;place-items:center;background:var(--btn);color:var(--c-opp);box-shadow:0 0 0 1px var(--c-opp) inset,0 0 0 1px #1a1a1a;transform:translate(-50%,-50%)}
+.mid::before{content:"";position:absolute;inset:-5px}
+.mid svg{width:10px;height:10px}
+.mid:hover,.mid:focus-visible{background:var(--c-opp);color:var(--ink);z-index:4}
+.mid:hover::after,.mid:focus-visible::after{content:attr(data-tip);position:absolute;top:22px;padding:0 6px;border-radius:var(--r-s);background:var(--pop);box-shadow:0 0 0 1px var(--line-2);color:var(--tx);line-height:20px;white-space:nowrap}
+.st-run .badge{color:rgba(255,255,255,.55)}
+.stage.moving .mid,.stage.wiring .mid{opacity:0}
+.marquee{position:absolute;z-index:4;border:1px dashed #fff;background:rgba(255,255,255,.05);pointer-events:none}
+
+/* ---------- 节点：标题栏（底色=哪一类）→ 接口一行一行 → 设置一行一行 → 算不了时一两行原因 ---------- */
+.node{position:absolute;z-index:1;background:var(--node);border-radius:var(--r-l);box-shadow:2px 2px 3px rgba(0,0,0,.5);cursor:default;outline:1px solid transparent;outline-offset:5px}
+.node.st-err{box-shadow:0 0 0 2px var(--err),2px 2px 3px rgba(0,0,0,.5)}
+.node.sel,.node:focus-visible{outline-color:rgba(255,255,255,.8);z-index:3}      /* 选中：外面一圈细白框（ComfyUI 的做法） */
+.node.ping{animation:ping .4s linear}
+@keyframes ping{0%,100%{outline-offset:5px}50%{outline-offset:10px}}
+.nh{display:flex;align-items:center;gap:3px;height:26px;padding:0 4px 0 2px;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--h);border-bottom:1px solid rgba(0,0,0,.4);cursor:grab}
+.stage.moving .nh{cursor:grabbing}
+.node.fold .nh{border-radius:var(--r-l);border-bottom:0}
+.node.fold .nb{display:none}
+.node.fold.st-moot .nh>*,.node.fold.st-idle .nh>*{opacity:.55}          /* 折起来的“没有变化”“没接上”：标题变淡，原因在鼠标停留的提示里 */
+.chev{width:16px;height:18px;display:grid;place-items:center;color:rgba(255,255,255,.55);flex:none}
+.chev:hover{color:#fff}
+.chev svg{width:10px;height:10px}
+.node.fold .chev svg{transform:rotate(-90deg)}
+.nt{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:var(--f-m);color:#cfcfcf;white-space:nowrap;overflow:hidden}
+.node.sel .nt{color:#fff}
+.nt .ic{color:rgba(255,255,255,.7)}
+.ncs{display:inline-flex;gap:3px}
+.ncs .ct{color:#f0f0f0}
+.nsub{color:rgba(255,255,255,.55);font-size:var(--f-s)}
+/* “看”：标题栏右头的小方块。亮着的那个，就是下面报告正在看的节点 */
+.eye{flex:none;width:18px;height:18px;border-radius:var(--r-s);display:grid;place-items:center;background:rgba(0,0,0,.3);color:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.45) inset}
+.eye:hover{color:#fff;background:rgba(0,0,0,.5)}
+.eye.on{background:var(--face);color:var(--ink);box-shadow:none}
+.badge{flex:none;display:grid;place-items:center;width:16px;height:18px;color:#fff}
+.st-err .badge{color:#ffb1b1}
+.nb{padding:4px 0 7px}
+.pr{position:relative;height:20px;line-height:20px;padding:0 12px;color:var(--tx-2);white-space:nowrap}
+.pr.ro{text-align:right}
+.port{position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 1px #1a1a1a;cursor:crosshair}
+.port.in{left:-5px} .port.out{right:-5px}
+.port.nc{background:var(--node);box-shadow:0 0 0 2px var(--pc) inset,0 0 0 1px #1a1a1a}
+.port::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+.port:hover{box-shadow:0 0 0 1px #1a1a1a,0 0 0 2px #fff}
+.stage.wiring .port{opacity:.3} .stage.wiring .port.src{opacity:1}
+.stage.wiring .port.can{opacity:1;box-shadow:0 0 0 1px #1a1a1a,0 0 0 2px #fff}
+.stage.wiring .port.snap{box-shadow:0 0 0 1px #1a1a1a,0 0 0 4px #fff}
+.stage.wiring .pr{color:var(--tx-3)}
+/* 节点里的设置：一行一条，深色槽、灰描边，标签在左、值在右（高 20、行间 4、颜色照 ComfyUI 的参数行；圆角用 Blender 的 4px）。每一行都能改 */
+.wd{display:flex;align-items:center;justify-content:space-between;height:20px;margin:4px 10px 0;border-radius:var(--r-m);background:var(--field);box-shadow:0 0 0 1px var(--slot) inset;color:#999;white-space:nowrap;overflow:hidden}
+.wd b{color:var(--tx);font-weight:400}
+.wd .ct{font-weight:400}
+.wd .val>b{overflow:hidden;text-overflow:ellipsis}
+.la{margin-right:2px;font-style:normal;color:#999}
+.flag{margin-right:6px;font-style:normal;color:var(--lock)}
+.wd .arr{flex:none;width:18px;height:100%;color:var(--tx-3)}
+.wd .arr .ic{width:6px;height:8px}
+.wd .arr:hover:not(:disabled){color:#fff;background:var(--btn)}
+.wd .arr:disabled{opacity:.3}
+.wd .val{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:100%;padding:0 2px;color:#999}
+.wd .val b{margin-left:auto} .wd[data-row="how"] .val{gap:3px}
+.wd .val:hover{background:var(--btn)}
+.wd.one .val{padding:0 7px 0 10px}
+.wd button:focus-visible{outline:1px solid #fff;outline-offset:-1px}     /* 槽会把外面的焦点框裁掉：画在里面 */
+.wd.edit{padding:0 8px 0 10px;box-shadow:0 0 0 1px #fff inset}
+.wd .ed{display:inline-flex;align-items:center;gap:2px}
+.wd .ed input{width:34px;height:16px;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:right;outline:none;user-select:text;-webkit-user-select:text}
+.nf{display:flex;flex-direction:column;padding:5px 12px 0;line-height:16px;color:var(--tx-2);white-space:nowrap;overflow:hidden}
+.nf.why{color:var(--tx-2);white-space:normal}
+.k-report .nf{padding-top:1px}
+.st-wait .pr,.st-idle .pr,.st-moot .pr{opacity:.55}   /* 不起作用的节点：接口变淡；设置行照常亮着，改它可能正是办法 */
+.st-off{opacity:.5}
+.st-off .pr::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--c-opp)}   /* 先不算：画一条直通线，表示数据从它身上直接过去 */
+.st-off .pr span{position:relative;background:var(--node);padding:0 4px;margin-left:-4px}
+.toolbox{position:absolute;z-index:6;display:flex;gap:1px;border-radius:var(--r-m);background:var(--line-2);box-shadow:0 0 0 1px var(--line-2),2px 2px 4px rgba(0,0,0,.5);overflow:hidden;transform-origin:0 100%;transform:translateY(-100%) scale(var(--ik,1));white-space:nowrap}
+.toolbox.below{transform-origin:0 0;transform:scale(var(--ik,1))}
+.toolbox button{height:22px;padding:0 9px;background:var(--btn);color:var(--tx);display:inline-flex;align-items:center;gap:4px}
+.toolbox button:hover{background:var(--btn-h)}
+
+/* ---------- 画布上面一行工具、角上的图例、左下角临时说的一句话 ---------- */
+.ov{position:absolute;z-index:5;display:flex;align-items:center;gap:4px;cursor:default}
+.cbar{left:0;right:0;top:0;height:32px;padding:0 10px;background:var(--strip);border-bottom:1px solid var(--line)}
+.cbar .fill{flex:1} .sides{display:inline-flex;gap:4px;flex:none}
+.key{position:absolute;right:8px;bottom:8px;z-index:3;display:grid;gap:2px;padding:6px 10px;background:var(--pop);border-radius:var(--r-m);box-shadow:0 0 0 1px var(--line-2);color:var(--tx-2);white-space:nowrap;pointer-events:none}
+.kg{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.kg>span{display:inline-flex;align-items:center;gap:5px}
+.kl{color:var(--tx-3)}
+.stage-hint{position:absolute;left:0;bottom:0;z-index:4;max-width:100%;height:24px;line-height:24px;padding:0 10px;background:var(--pop);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.stage-hint:not(.msg){visibility:hidden} .stage-hint[title]{pointer-events:auto}      /* 有原因的才接鼠标：停上去看 */
+.stage-hint.bad{color:var(--lock)}
+
+/* ---------- 加节点的清单、菜单：挂在整页上 ---------- */
+.palette,.menu{position:fixed;z-index:20;background:var(--pop);border-radius:var(--r-m);box-shadow:0 0 0 1px var(--line-2),3px 3px 8px rgba(0,0,0,.6);overflow:hidden;cursor:default}
+.palette{width:272px}
+.pal-tip{padding:7px 10px 0;color:var(--tx-3)}
+.palette input{display:block;width:calc(100% - 12px);height:24px;margin:6px;padding:0 8px;background:var(--field);border:0;border-radius:var(--r-m);box-shadow:0 0 0 1px var(--line-2) inset;color:var(--tx);font:var(--f-s) var(--font);outline:none}
+.palette input:focus{box-shadow:0 0 0 1px #fff inset}
+.palette input::placeholder{color:var(--tx-3)}
+.pal-list{max-height:300px;overflow:auto;padding:0 4px 4px}
+.pal-item{display:grid;grid-template-columns:20px 1fr auto;align-items:center;column-gap:7px;width:100%;padding:4px 6px;border-radius:var(--r-s);text-align:left;color:var(--tx-2)}
+.pal-item b{color:var(--tx);font-weight:400;font-size:var(--f-m)}
+.pal-item .dot{width:20px;height:12px;border-radius:var(--r-s);background:var(--h);box-shadow:0 0 0 1px var(--slot)}
+.pal-item .k{color:var(--tx-3)}
+.pal-item.cur,.pal-item:hover{background:var(--btn-h)}
+.pal-empty{padding:8px;color:var(--tx-3)}
+.menu{min-width:196px;padding:4px;overflow:auto}
+.menu button{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;height:24px;padding:0 8px;border-radius:var(--r-s);color:var(--tx);white-space:nowrap;text-align:left}
+.menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--btn-h);outline:none}
+.menu button:disabled{color:var(--tx-3)}
+.menu.chk{min-width:132px}
+.menu.chk button{position:relative;padding-left:24px}
+.menu.chk button.on::before{content:"";position:absolute;left:9px;top:8px;width:8px;height:4px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg)}
+.menu kbd{white-space:nowrap}
+.menu .mtext{padding:4px 8px;color:var(--tx-2);line-height:1.6}
+.menu .mtext b{color:var(--tx)} .menu .mtext p+p{margin-top:3px}
+.menu.note{width:max-content;max-width:min(320px,calc(100vw - 16px))}
+.menu .sep{display:block;height:1px;margin:4px 0;background:var(--line-2)}
+
+/* 从节点的一行、顶栏里弹出来的编辑框。--c 是格子的高，窗口矮的时候由脚本调小。13×13 的格子和报告里是同一套（.mx .mc），这里小一号 */
+.pop{position:fixed;z-index:20;max-width:calc(100vw - 16px);padding:8px;background:var(--pop);border-radius:var(--r-m);box-shadow:0 0 0 1px var(--line-2),3px 3px 8px rgba(0,0,0,.6);overflow:auto;cursor:default;user-select:none;-webkit-user-select:none;--c:24px}
+.pop-t{margin:-8px -8px 8px;padding:0 8px;height:22px;line-height:22px;background:var(--strip);border-bottom:1px solid var(--line);color:var(--tx-2);white-space:nowrap;cursor:move;touch-action:none}      /* 编辑框的标题：按住拖开 */
+.pop button:focus-visible{outline:1px solid #fff;outline-offset:0;z-index:3}
+.pop p b,.pop .tl b{font-weight:400;color:var(--tx)}
+.mx.ed{--mw:30px} .mx.ed .mc{width:auto;height:var(--c);aspect-ratio:auto;padding:2px 0 0 3px;font-size:11px;line-height:12px;cursor:pointer} .mx.ed .mc b{right:2px;font-size:9px;line-height:10px}
+.mx.ed .mc{display:flex;align-items:flex-start} .mx.ed .mc:disabled{cursor:default} .mx.ed .mc:disabled:hover{box-shadow:none} .mx.ed .mc.on{box-shadow:0 0 0 2px #fff;z-index:1}
+.mx.ed .mc .lk9{top:auto;bottom:2px}
+.br{touch-action:none}
+.tl{display:flex;align-items:center;gap:8px;min-height:22px;margin-top:8px;color:var(--tx-2);white-space:nowrap} .tl:first-child{margin-top:0}
+.tl .fill{flex:1} .tl .tr{flex:none;width:120px} .tl .seg-s button{height:20px;padding:0 8px}
+.lnk{height:20px;padding:0 8px;border-radius:3px;background:var(--btn);box-shadow:0 0 0 1px var(--line-2) inset;color:var(--tx);white-space:nowrap}
+.lnk:hover:not(:disabled),.lnk[aria-expanded="true"]{background:var(--btn-h)} .lnk:disabled{color:var(--tx-3);opacity:.6}
+.warn{color:var(--lock);overflow:hidden;text-overflow:ellipsis}
+/* 滑条：槽高 4，拖块 8×14，细线是原来在哪；旁边是数字框 */
+.tr{position:relative;flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c) var(--p),#424242 var(--p));cursor:pointer;touch-action:none;outline:none}
+.tr::before{content:"";position:absolute;inset:-9px -4px}
+.tr u{position:absolute;left:var(--p);top:-5px;width:8px;height:14px;margin-left:-4px;border-radius:2px;background:var(--face)} .tr:focus-visible u{box-shadow:0 0 0 2px #1a1a1a,0 0 0 3px #fff}
+.tr s{position:absolute;top:-4px;width:1px;height:12px;background:#aaa}
+.ni{width:40px;height:20px;padding:0 6px 0 0;border:0;border-radius:3px;background:var(--cell);box-shadow:0 0 0 1px var(--line-2) inset;color:#fff;font:inherit;text-align:right;outline:none;user-select:text;-webkit-user-select:text}
+.ni:focus{box-shadow:0 0 0 1px #fff inset} .ni.bad{box-shadow:0 0 0 1px var(--err) inset} .ni+em{margin-left:-4px;font-style:normal;color:var(--tx-3)}
+.rx{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2)} .rx textarea{display:block;width:100%;margin-top:8px;padding:4px 6px;border:0;border-radius:3px;resize:none;background:var(--cell);box-shadow:0 0 0 1px var(--line-2) inset;color:var(--tx);font:11px/16px ui-monospace,Menlo,monospace;outline:none;word-break:break-all}
+.rx textarea:focus{box-shadow:0 0 0 1px #fff inset} .k-you,.k-opp{width:422px}
+/* 选手牌：左边牌型，右边花色。行是第一张的花色，列是第二张的 */
+.k-hero,.k-cmp,.k-classes{max-width:min(calc(100vw - 16px),680px)} :is(.k-hero,.k-cmp,.k-classes)>.pop-b{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px}
+.hs{width:232px} .hs p{color:var(--tx-2);line-height:20px;margin-bottom:6px} .hs p b{margin-right:8px;font-weight:600}
+.combos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}      /* 类名别用 .cb：那是报告里按牌类的色条 */
+.cc{height:26px;border-radius:3px;background:var(--btn);box-shadow:0 0 0 1px var(--line-2) inset;font-size:13px} .cc:hover:not(:disabled){background:var(--btn-h)} .cc:disabled{background:none;box-shadow:none} .cc:disabled .ct{opacity:.28}
+.rg{display:grid;grid-template-columns:repeat(13,30px);gap:1px;background:var(--line);box-shadow:0 0 0 1px var(--line)}
+.kc{height:var(--c);background:var(--btn)} .kc .ct{font-weight:400} .kc:hover:not(:disabled){box-shadow:0 0 0 1px #fff inset}
+.kc.on,.cc.on{background:var(--face)} .kc.on .ct,.cc.on .ct{color:var(--ink)} .kc.on .ct i.red,.cc.on .ct i.red{color:var(--face-red)}
+.kc:disabled{background:#1e1e1e} .kc:disabled .ct{opacity:.28}
+/* 锁定哪些牌：左边 9 类，右边格子里点具体牌型 */
+.cl-list{width:212px} .cl-list .lnk{margin-left:6px} .cl-list p{margin:8px 6px;line-height:18px;white-space:normal} .k-classes{max-width:min(calc(100vw - 16px),660px)}
+.ck{display:flex;align-items:center;gap:8px;width:100%;height:23px;padding:0 6px;border-radius:var(--r-s);text-align:left;color:var(--tx-2);white-space:nowrap}
+.ck>span:nth-last-child(3){flex:1} .ck-n{width:38px;text-align:right;color:var(--tx-3)} .ck.hd{color:var(--tx-3)} .ck.hd .ck-n:last-child{width:auto;min-width:38px}
+button.ck:hover{background:var(--btn-h)}
+.ck i{position:relative;flex:none;width:12px;height:12px;border-radius:var(--r-s);background:var(--field);box-shadow:0 0 0 1px var(--slot) inset}
+.ck.on{color:var(--tx)} .ck.on i::after{content:"";position:absolute;left:2px;top:3px;width:7px;height:3px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg)}
+/* 锁成怎么打：一项一行 */
+.k-how{width:376px} .lr{display:flex;align-items:center;gap:8px;height:26px} .lr .ln{width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .lr:not(.lr~.lr){margin-top:8px}
+.lw{flex:none;width:46px;color:var(--tx-3);text-align:right;white-space:nowrap}
+.lx{margin:-4px 0 2px 94px;line-height:16px;color:var(--lock)}
+.pm{margin:8px 0 0;line-height:18px;max-width:300px;color:var(--tx-2)} .pm.dim{color:var(--tx-3)} .pm:first-child{margin:0}
+.pl{display:grid;grid-template-columns:16px max-content;gap:6px 8px;align-items:center} .seg button.dis{color:#666;cursor:default} .seg button.dis:hover{background:var(--btn);color:#666}
+.cg-list{display:grid;grid-template-columns:max-content minmax(0,max-content) 1fr;gap:4px 14px;align-items:center} .cg-list .cn{color:var(--tx-2);white-space:nowrap} .cg-list .cv{min-width:0} .cg-list .lnk{justify-self:end} .k-chg{width:max-content;max-width:min(560px,calc(100vw - 16px))}
+
+/* ---------- 报告：上面是主体 ---------- */
+.r-head{display:flex;align-items:flex-start;gap:10px}
+.r-ans{min-width:0;flex:1}
+.r-big{font-size:17px;line-height:1.45;font-weight:600}
+.r-big .lead{color:var(--tx-2);font-weight:400}
+.r-big .tag{font-size:var(--f-s);margin-left:10px;vertical-align:2px}
+.r-sub{margin-top:4px;color:var(--tx-2);max-width:80em}
+.old{color:var(--tx-3)}
+.lab{color:var(--tx-3);white-space:nowrap}
+/* 点开才有的一段：一行小标题 */
+.fold{margin-top:1px}
+.fh{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 8px 0 0;border-radius:var(--r-s);color:var(--tx-2)}
+.fh:hover{background:var(--btn);color:var(--tx)}
+.fh .ic{width:7px;height:9px;color:var(--tx-3)}
+.fold.open .fh{color:var(--tx)}
+.fold.open .fh .ic{transform:rotate(90deg)}
+.fb{padding:2px 0 10px 18px;color:var(--tx-2)}
+.fb p{max-width:80em} .fb p+p{margin-top:3px} .fb b{color:var(--tx)}
+.qm{width:18px;height:18px;border-radius:50%;color:var(--tx-2);box-shadow:0 0 0 1px var(--line-2) inset;line-height:18px;text-align:center}
+.qm:hover{background:var(--btn-h);color:var(--tx)}
+
+.r-note{margin-top:4px;color:var(--tx-2)}
+.readout{display:flex;align-items:center;gap:0 14px;height:24px;margin:8px 0 0 20px;overflow:hidden}      /* 翻前那一行 */
+.readout.pre{margin-left:0}
+.ro-main{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
+.ro-card{color:var(--tx)}
+.ro-was{color:var(--tx-3)}
+.ro-arr{color:var(--lock);margin:0 4px}
+.ro-why{flex:1;min-width:0;color:var(--tx-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcap{display:flex;align-items:center;gap:8px;height:22px;margin:0 0 2px 20px;color:var(--tx-2);white-space:nowrap;overflow:hidden}
+.gcap .note{color:var(--tx-3);overflow:hidden;text-overflow:ellipsis}
+.sw{width:10px;height:10px;border-radius:1px;flex:none}
+
+/* ---------- 13×13 的格子（报告的图、节点里弹出来的范围框共用，内容由 report.js 的 mxHTML 写） ----------
+   --v 从底往上填多高；--g 填的颜色（左右分的色带），不写就是范围图的橙色。平涂，不渐变，不圆角 */
+.mx{--mw:52px;display:grid;grid-template-columns:repeat(13,minmax(0,var(--mw)));gap:1px;padding:1px;background:var(--cell-line);width:max-content;max-width:100%}
+.mc{aspect-ratio:1.3;min-width:0;position:relative;padding:3px 0 0 4px;font:500 12px/14px var(--font);text-align:left;white-space:nowrap;color:#fff;text-shadow:var(--sh);cursor:default;
+  background:var(--g,linear-gradient(var(--range),var(--range))) 0 100%/100% calc(var(--v)*100%) no-repeat var(--cell)}
+.mc.no{background:var(--cell-off);color:#6b6b6b;font-weight:400;text-shadow:none}
+.mc b{position:absolute;right:3px;bottom:1px;font:500 10px/12px var(--font)}      /* 占比：0~100 之间才写 */
+.mc.no b,.mc.no .lk9{display:none}
+.mc.me{box-shadow:0 0 0 2px #fff;z-index:1}
+.mc.cg::after{content:"";position:absolute;right:0;top:0;border:3px solid;border-color:#fff #fff transparent transparent}      /* 改过 */
+.mc:hover,.mc.pick{box-shadow:0 0 0 1px #fff;z-index:2} .mc.me:hover,.mc.me.pick{box-shadow:0 0 0 2px #fff,0 0 0 3px #000}
+.lk9{position:absolute;right:2px;top:2px;width:9px;height:9px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.65))}
+/* 每手牌怎么打：左边格子，右边动作卡、通栏条、按牌类的表 */
+.stg{margin-top:4px;min-width:0}
+.stg-h{display:flex;align-items:center;gap:10px;height:22px;white-space:nowrap;overflow:hidden}
+.stg-c{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.stg .mx,.mx2 .mx{--mw:var(--cw)} .stg .mc,.mx2 .mc{height:var(--ch);aspect-ratio:auto;padding:1px 0 0 2px;font-size:var(--cfs);line-height:1.15} .stg .mc b,.mx2 .mc b{right:2px;bottom:0;font-size:10px;line-height:11px}
+.mx0{height:calc((var(--ch) + 1px)*13 + 1px);padding:8px;border:1px solid var(--line-3)}
+.stg-f{position:relative;display:flex;align-items:flex-start;gap:12px;height:42px;margin-top:2px}
+.stg-f .lnk{position:absolute;right:0;top:2px;height:20px}
+.stg-ro{flex:1;min-width:0;height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg-s p{margin-top:8px}
+.acs{display:flex;gap:8px;margin-left:auto;flex:none}
+.ac{display:flex;align-items:center;gap:4px;height:18px;white-space:nowrap}
+.ac.off{opacity:.4}
+.actbar{display:flex;height:6px;margin:6px 0 14px;border-radius:2px;overflow:hidden}
+.cls{display:grid;grid-template-columns:76px 30px minmax(60px,1fr) repeat(var(--n),38px);align-items:center}
+.cl{display:contents}
+.cl>*{height:24px;line-height:24px;border-top:1px solid var(--cell-line);white-space:nowrap}
+.cl.hd>*{height:18px;line-height:18px;border:0;color:var(--tx-3)}
+.cl.all>*{color:var(--tx)}
+.cl.gap>*{height:32px;padding-top:8px}
+.cl.hot>*{background:var(--strip)}
+.cl>.cn{text-align:left;color:var(--tx);overflow:hidden} .cl>button.cn:hover{color:#fff}
+.cl>button.cn[aria-pressed="true"]{font-weight:600;box-shadow:2px 0 0 #fff inset;padding-left:6px}
+.cw{color:var(--tx-2);text-align:right} .cp{text-align:right;color:var(--tx-2)} .cl.hd .sw{display:inline-block}
+.cl>.amber{color:var(--lock)}
+.cb{display:flex;align-items:center;padding-left:10px} .cb i{height:12px}
+.cl:not(.hd)>.cb{background-clip:padding-box}
+.rg1 i{background:var(--range)}
+/* 几手牌的对照表 */
+.tbl{border-collapse:collapse;width:100%;max-width:600px;margin-top:14px}
+.tbl th{font-weight:400;color:var(--tx-3);text-align:left;padding:0 12px 4px 0;white-space:nowrap}
+.tbl td{height:28px;padding:0 12px 0 0;border-top:1px solid var(--line-3);white-space:nowrap}
+.tbl td:first-child,.tbl th:first-child{padding-left:6px}
+.tbl .num{text-align:right}
+.tbl .me td{background:var(--strip)}
+.tbl .mut{color:var(--tx-3)}
+/* 翻前：两张范围图 */
+.mx2{display:grid;grid-template-columns:repeat(var(--gc),var(--gw));gap:4px 14px;margin-top:4px}
+.mx2>div{min-width:0}
+.mx2 .gcap{margin-left:0}
+.cls2{display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr);gap:4px 24px;align-items:center;max-width:720px}
+.cl2{display:contents}
+.cl2.hd .c2{color:var(--tx-2);gap:6px}
+.c2{display:flex;align-items:center;gap:7px}
+.c2 i:not(.dot){height:10px;background:var(--pc);width:calc((100% - 3.2em)*var(--w));min-width:2px;flex:none}
+.c2 b{font-weight:400;color:var(--tx-2)}
+
+@media (max-width:620px){
+  .bar{padding:0 6px;gap:8px}
+  .bar .lab,.cbtn .who,.cn1 .ln{display:none}
+  .strip{gap:8px} .cn1{padding:0 6px} .cn1.rv{padding-right:15px}
+  .bar-hand{gap:3px}
+  .bar-hand .seat:not(:first-child){margin-left:3px}
+  .seg-s button{padding:0 8px}
+  .cbtn{gap:3px;padding:0 4px 0 2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+.app.boot *,.app.boot *::before,.app.boot *::after{transition:none!important}
+/* 照截图摆的节点（seen.js）：只看的字；放入牌局时一个个出来 */
+.step.seen{padding-bottom:1px} .step.seen .s1{flex-wrap:wrap;height:auto;column-gap:4px} .node .nf.seen-f{display:block;padding:5px 4px 0 7px;white-space:normal} .nf.seen-n{color:#767676} .seen-t .tbl{margin-top:4px} .seen-t .tbl td:last-child{white-space:normal}
+@media (prefers-reduced-motion:no-preference){.world.deal .node,.world.deal .lk,.world.deal .mid{animation:deal .2s linear both;animation-delay:var(--d,960ms)}}
+@keyframes deal{from{opacity:0}}

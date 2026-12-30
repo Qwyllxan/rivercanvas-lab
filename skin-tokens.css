@@ -1,0 +1,39 @@
+/* 颜色、字、圆角的变量。接在 app.css 后面第一个加载；另外两份皮（skin-nodes.css、skin-report.css）只用这里的变量，不写死颜色。
+   配色是 12-26 挑定的甲（浅灰）。
+   画法照参考（浅灰仪器面板做底、细线分行、节点照 Blender），颜色是自己配的；跟注绿、下注红、弃牌蓝、四色花色这些扑克颜色三套都不变。
+   分块靠底色的深浅，不靠描边：画布最深，节点和工具条居中，填数的格子和报告那张“纸”最亮。 */
+:root{
+  color-scheme:light;
+  /* 底 */
+  --bg:#cfd2d7; --dot:#b4b8bf; --grid-1:transparent; --grid-2:transparent;
+  --bar:#f1f2f4; --strip:#e6e8ec; --node:#eceef1; --panel:#fafbfc; --pop:#f7f8f9;
+  --field:#fff; --field-line:transparent; --btn:#dfe2e6; --btn-h:#d2d6dc; --on:#c4c9d0; --hov:#e9ecf0;
+  /* 线：行和行之间、还需要画框的小东西（输入框、勾选框）、表格横线、最重的线、节点外面那一圈 */
+  --line:#dcdfe3; --line-2:#b5bac2; --line-3:#e3e6ea; --slot:#8b919b; --node-line:#b9bec6;
+  /* 字：最要紧的、次一级、名字和说明、不能点 */
+  --tx:#14161a; --tx-2:#2c3037; --tx-3:#666c76; --tx-off:#9a9fa8; --ink:#14161a;
+  /* 记号：当前/开着/正在看（底、上面的字、表里那一行的淡底）；选中和输入框的框；链接；你改过的；出错 */
+  --cur:#ffc83d; --cur-tx:#1d1600; --hot:#fff1c7; --sel:rgba(255,255,255,.32);
+  --focus:#14161a; --link:#1d4fd7; --lock:#1d4fd7; --err:#c5221f; --edit:#e9967a;
+  /* 节点标题带：输入、每条街、锁定和改动、报告；带上的字、次一级的字、带上小按钮的底 */
+  --h-in:#cfe6c9; --h-solve:#b7d4b3; --h-edit:#f1c5b3; --h-view:#d8dbe0;
+  --band-tx:#14161a; --band-tx-2:#3d424a; --band-btn:rgba(20,22,26,.09);
+  /* 线和接口：Hero 范围、对手范围、结果、手牌 */
+  --c-you:#0b7d20; --c-opp:#8b0901; --c-res:#3a3f47; --c-hand:#7a7a7a;
+  /* 扑克颜色（三套都不变；--bet-N 这几个名字 JS 在用，不能改） */
+  --fold:#6da2c0; --call:#8fbc8b; --check:#8fbc8b; --raise:#c16d59; --mix:#d6d6d6;
+  --bet-33:#e9967a; --bet-75:#cf7d65; --bet-150:#b15b4a; --bet-all:#9f4236;
+  --range:#8fbc8b; --range-opp:#e9967a;
+  --fold-t:#1f5f86; --call-t:#2c6a28; --raise-t:#9f4236;
+  --s-s:#14161a; --s-h:#8b0901; --s-d:#283ac4; --s-c:#0a7d20; --face:none; --face-red:#8b0901; --red:#8b0901;
+  /* 13×13：范围里没填满的部分、对子那条斜线、范围外、范围外的对子、格子之间的线、格子里的字、范围外的字、色块的细边 */
+  --cell:#d5d8dd; --cell-pair:#c8ccd3; --cell-off:#eceef1; --cell-off-pair:#e2e5e9; --cell-line:#fff;
+  --cell-tx:#14161a; --cell-tx-off:#8b919b; --sw-line:rgba(20,22,26,.28); --sh:none;
+  /* 表：底（透明，直接坐在报告的底上）、表头、报告里每一块的标题行 */
+  --tbl:transparent; --tbl-hd:#f0f2f4; --bh:#eceef1;
+  /* 弹出来的东西才有影子，短的 */
+  --pop-sh:0 0 0 1px var(--line-2),0 4px 12px rgba(20,24,32,.14);
+  --sunk:transparent;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --r-s:2px; --r-m:3px; --r-l:4px; --f-m:12px;
+}

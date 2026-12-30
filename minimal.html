@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RiverCanvas</title><style>
+body{max-width:690px;margin:6vh auto;padding:0 6%;font:16px/1.65 system-ui;color:#152335;background:#f9fafb}b{color:#3056bd}h1{font-size:30px}input,button,select{padding:11px;font:inherit;border:1px solid #bbc6d5;border-radius:6px;max-width:100%;box-sizing:border-box}label{display:block;margin:15px 0}input{width:100%}button{cursor:pointer;background:#173347;color:white;margin:3px}button:disabled{opacity:.5}output,section{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#e0eef4;border-radius:9px;padding:18px;margin:20px 0}footer{margin-top:40px;color:#566777;font-size:14px}</style><script src="core.js"></script><b>RiverCanvas　/　交互样例</b><h1>节点编辑与撤销</h1><p>模拟玩家先手动调整对手频率，再预览一次批量比较。</p><section>示例牌局　→　对手假设　→　跟注收益</section>
+<label>手动调整节点<select id="rate"><option>17</option><option>9</option><option>6</option><option>14</option></select></label>
+<button id="manual">更新节点</button><button id="preview">预览批量修改</button>
+<p id="plan"></p><button id="apply" disabled>确认应用</button><button id="undo">撤销</button>
+<output id="report"></output><p id="message" role="status"></p>
+<p><a href="plans.html">打开规划验收台 →</a></p><script>
+const $=id=>document.getElementById(id),c=canvas()
+let plan
+function render(msg){
+ $('report').textContent=c.read().map(x=>x.frequency+'%　→　'+x.callEV+' bb').join('\n')
+ $('message').textContent=msg
+ $('apply').disabled=!plan
+ $('plan').textContent=plan?'待确认 · '+plan.rows.map(x=>x.frequency+'%').join(' / '):''
+}
+$('manual').onclick=()=>{c.preview([Number($('rate').value)]).apply();render('已手动修改')}
+$('preview').onclick=()=>{plan=c.preview([6,13,14,15]);render('等待确认，报告保持原值')}
+$('apply').onclick=()=>{try{plan.apply();plan=null;render('已提交')}catch(e){plan=null;render(e.message)}}
+$('undo').onclick=()=>{c.undo();plan=null;render('当前画布')}
+render('单一示例牌局 · 固定数据')
+</script><footer>使用同一示例牌局的六个已测点。批量编辑使用固定方案演示预览和提交，不连接模型，不运行求解器。数字用于演示界面状态变化。</footer></html>

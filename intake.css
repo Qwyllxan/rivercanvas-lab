@@ -1,0 +1,12 @@
+/* 放入牌局：面板用现成的 .pop，这里只排几行字和拖图时那一层 */
+.intake{width:max-content;max-width:min(360px,calc(100vw - 16px));outline:none}
+.intake .in-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;line-height:1.6}
+.intake .in-l+.in-l{margin-top:8px}
+.intake .in-l>span{overflow-wrap:anywhere}
+.intake .in-msg{flex:1 1 100%}
+.keep{width:320px} .keep textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;font:inherit;resize:vertical}
+.in-veil{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(240,240,240,.7);pointer-events:none}
+.in-veil span{padding:8px 12px;background:var(--pop);color:var(--tx);box-shadow:0 0 0 1px #7a7a7a}
+.intake .in-foot{color:var(--tx-3)}
+/* 放截图的地方：拖、粘贴、选文件都在这一框里 */
+.intake .in-drop{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:220px;padding:18px 12px;border:1px dashed var(--line-2);border-radius:var(--r-m);color:var(--tx-2)} .intake .in-l+.in-drop,.intake .in-drop+.in-l{margin-top:8px}

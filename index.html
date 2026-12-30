@@ -1,21 +1,88 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RiverCanvas</title><style>
-body{max-width:690px;margin:6vh auto;padding:0 6%;font:16px/1.65 system-ui;color:#152335;background:#f9fafb}b{color:#3056bd}h1{font-size:30px}input,button,select{padding:11px;font:inherit;border:1px solid #bbc6d5;border-radius:6px;max-width:100%;box-sizing:border-box}label{display:block;margin:15px 0}input{width:100%}button{cursor:pointer;background:#173347;color:white;margin:3px}button:disabled{opacity:.5}output,section{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#e0eef4;border-radius:9px;padding:18px;margin:20px 0}footer{margin-top:40px;color:#566777;font-size:14px}</style><script src="core.js"></script><b>RiverCanvas　/　交互样例</b><h1>节点编辑与撤销</h1><p>模拟玩家先手动调整对手频率，再预览一次批量比较。</p><section>示例牌局　→　对手假设　→　跟注收益</section>
-<label>手动调整节点<select id="rate"><option>17</option><option>9</option><option>6</option><option>14</option></select></label>
-<button id="manual">更新节点</button><button id="preview">预览批量修改</button>
-<p id="plan"></p><button id="apply" disabled>确认应用</button><button id="undo">撤销</button>
-<output id="report"></output><p id="message" role="status"></p>
-<p><a href="plans.html">打开规划验收台 →</a></p><script>
-const $=id=>document.getElementById(id),c=canvas()
-let plan
-function render(msg){
- $('report').textContent=c.read().map(x=>x.frequency+'%　→　'+x.callEV+' bb').join('\n')
- $('message').textContent=msg
- $('apply').disabled=!plan
- $('plan').textContent=plan?'待确认 · '+plan.rows.map(x=>x.frequency+'%').join(' / '):''
-}
-$('manual').onclick=()=>{c.preview([Number($('rate').value)]).apply();render('已手动修改')}
-$('preview').onclick=()=>{plan=c.preview([6,13,14,15]);render('等待确认，报告保持原值')}
-$('apply').onclick=()=>{try{plan.apply();plan=null;render('已提交')}catch(e){plan=null;render(e.message)}}
-$('undo').onclick=()=>{c.undo();plan=null;render('当前画布')}
-render('单一示例牌局 · 固定数据')
-</script><footer>使用同一示例牌局的六个已测点。批量编辑使用固定方案演示预览和提交，不连接模型，不运行求解器。数字用于演示界面状态变化。</footer></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>if(!location.search)history.replaceState(null,'','?m=graph')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiverCanvas · 节点复盘画布</title>
+<meta name="claude:search" content="德州扑克单手复盘工具的可点原型。可以放一张牌局截图，直接出节点。整页是一张节点画布：翻前范围、翻牌、转牌、河牌、节点锁定，用三种颜色的线连接（Hero 范围、对手范围、结果）。点节点右上角的眼睛，右边出来它的报告节点：面对下注，这手牌弃牌、跟注还是加注，用一句话和 EV 回答，下面是双方的 13×13。报告可以同时开几个，也可以最大化。可以加节点、连线、断线、插到线上、删除、复制成另一路、撤销、停用节点锁定、折叠、摆整齐；节点上的每一行设置都能改：双方位置、手牌、范围（权重）、公共牌、对手下注尺度、节点锁定（对手哪些牌、什么频率）。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="skin-tokens.css">
+<link rel="stylesheet" href="skin-nodes.css">
+<link rel="stylesheet" href="skin-report.css">
+<link rel="stylesheet" href="intake.css">
+<link rel="stylesheet" href="agent.css">
+<style>@media(max-width:720px){#planner{max-width:calc(100vw - 66px)}}#btnAgent{display:none!important}</style></head>
+<body>
+<div class="app" id="app" data-mode="graph">
+  <header class="bar">
+    <div class="bar-hand" id="barHand"></div>
+    <div class="seg seg-s" id="steps" role="group" aria-label="看哪一步"></div>
+    <span class="bar-gap"></span>
+    <button class="tool sq" id="btnMore" type="button" title="更多" aria-label="更多" aria-haspopup="menu"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h.01M6 6h.01M10 6h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+
+  <div class="body">
+    <div class="strip" id="strip">
+      <button class="tool" id="btnOpen" type="button" title="回到画布（Esc）"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 4.5h6v6h-6zM4 4.5v-3h6.5v6.5h-3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>还原</button>
+      <div class="chain" id="chain"></div>
+      <span class="hist" id="hist">
+        <button class="tool sq" id="btnUndo" type="button" title="撤销（Ctrl+Z）" aria-label="撤销"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3 2 6l3 3M2.5 6H9a3 3 0 0 1 0 6H6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="tool sq" id="btnRedo" type="button" title="重做（Ctrl+Shift+Z）" aria-label="重做"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m9 3 3 3-3 3M11.5 6H5a3 3 0 0 0 0 6h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="tool" id="btnChg" type="button" title="与实战相比改了哪些设置" aria-haspopup="dialog"></button>
+      </span>
+    </div>
+    <section class="rpane" id="rpane" aria-label="报告"></section>
+    <aside class="agent" id="agent" aria-label="AI 改节点" hidden></aside>
+    <main class="stage" id="stage" tabindex="-1" aria-label="节点串">
+      <div class="world" id="world">
+        <svg class="wires" id="wires" aria-hidden="true"></svg>
+        <div id="mids"></div>
+        <div id="nodes"></div>
+        <div class="toolbox" id="tb" hidden></div>
+      </div>
+      <div class="marquee" id="marquee" hidden></div>
+      <div class="ov cbar">
+        <button class="tool" id="btnAdd" type="button" title="也可以双击空白处"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5v7M1.5 5h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>加节点</button>
+        <button class="tool sq" id="btnMenu" type="button" title="更多" aria-label="节点串的更多操作" aria-haspopup="menu"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h.01M6 6h.01M10 6h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button class="tool" id="btnEx" type="button" title="在现在这张图上摆好一个例子" aria-haspopup="menu">例子</button>
+        <button class="tool" id="btnIn" type="button" title="放一张牌局截图，照它搭节点">放入牌局</button>
+        <button class="tool" id="btnAll" type="button" title="缩放到整串都看得见（F）">全部显示</button>
+        <button class="tool" id="btnAgent" type="button" title="用一句中文改节点，先看方案再应用" aria-expanded="false" aria-controls="agent">AI 改节点</button>
+        <button class="tool" id="btnGuide" type="button" title="六步走一遍，随时可以退出">引导</button>
+        <span class="sides" id="sides"></span>
+        <span class="fill"></span>
+      </div>
+      <div class="key" id="key" aria-label="图例" hidden>
+        <span class="kg"><span class="kl">节点</span><span><i class="cat c-in"></i>输入</span><span><i class="cat c-solve"></i>求解</span><span><i class="cat c-edit"></i>改动</span><span><i class="cat c-view"></i>查看</span></span>
+        <span class="kg"><span class="kl">线</span><span><i class="dot p-you"></i>Hero 范围</span><span><i class="dot p-opp"></i>对手范围</span><span><i class="dot p-res"></i>结果</span><span><i class="dot p-hand"></i>Hero 手牌</span></span>
+      </div>
+      <div class="stage-hint" id="hint" aria-live="polite"></div>
+    </main>
+    <div class="guide" id="guide" role="region" aria-label="引导" hidden></div>
+  </div>
+</div>
+<!-- 弹出来的东西都挂在整页上：可以盖到报告上面，不会被画布的边裁掉 -->
+<div class="palette" id="palette" hidden>
+  <div class="pal-tip" id="palTip"></div>
+  <input id="palIn" type="text" placeholder="筛选" autocomplete="off" spellcheck="false" aria-label="筛选节点">
+  <div class="pal-list" id="palList" role="listbox"></div>
+</div>
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="pop" id="pop" role="dialog" hidden></div>
+<script src="tree.js"></script>
+<script src="solver.js"></script>
+<script src="engine.js"></script>
+<script src="say.js"></script>
+<script src="graph.js"></script>
+<script src="seen.js"></script>
+<script src="calc.js"></script>
+<script src="report.js"></script>
+<script src="keep.js"></script>
+<script src="app.js"></script>
+<script src="intake.js"></script>
+<script src="agent-plans.js"></script>
+<script src="agent.js"></script>
+<script src="guide.js"></script>
+<script src="open.js"></script></body>
+</html>
